@@ -10,6 +10,14 @@ definePageMeta({ layout: false })
 // Composables
 const { form, errors, selectedRole, isLoading, setRole, login } = useAuth()
 
+// Toast state
+interface Toast {
+  show: boolean
+  type: 'success' | 'error' | 'info'
+  message: string
+}
+const toast = reactive<Toast>({ show: false, type: 'info', message: '' })
+
 // State
 const role = ref<UserRole>(selectedRole.value)
 const showPassword = ref(false)
@@ -46,11 +54,37 @@ const isFormFilled = computed(() =>
 
 // Actions
 const togglePassword = () => { showPassword.value = !showPassword.value }
-const handleSubmit = () => login()
+
+const showToast = (type: Toast['type'], message: string) => {
+  toast.show = true
+  toast.type = type
+  toast.message = message
+  setTimeout(() => { toast.show = false }, 4000)
+}
+
+const handleSubmit = async () => {
+  const result = await login()
+  if (result?.success) {
+    showToast('success', 'Login berhasil! Mengalihkan ke dashboard...')
+  } else if (result?.error) {
+    showToast('error', result.error)
+  }
+}
 </script>
 
 <template>
   <div class="login-wrapper">
+    <!-- Toast Notifications -->
+    <Transition name="toast-list">
+      <div v-if="toast.show" class="toast-container">
+        <UiToast
+          :type="toast.type"
+          :message="toast.message"
+          @close="toast.show = false"
+        />
+      </div>
+    </Transition>
+
     <!-- Left Panel - Branding -->
     <aside class="panel-left">
       <!-- Background layers -->
@@ -127,16 +161,8 @@ const handleSubmit = () => login()
                 class="input"
                 autocomplete="current-password"
               />
-              <div v-if="form.password && !showPassword" class="password-dots">
-                <span
-                  v-for="i in Math.min(form.password.length, 12)"
-                  :key="i"
-                  class="dot"
-                  :class="{ 'dot--error': errors.password }"
-                />
-              </div>
               <button type="button" class="toggle-btn" @click="togglePassword" aria-label="Toggle password visibility">
-                <img src="/icons/eye.svg" alt="" class="toggle-icon" />
+                <img :src="showPassword ? '/icons/eye-off.svg' : '/icons/eye.svg'" alt="" class="toggle-icon" />
               </button>
             </div>
             <p v-if="errors.password" class="field-error">{{ errors.password }}</p>
@@ -166,6 +192,25 @@ const handleSubmit = () => login()
 </template>
 
 <style>
+/* Toast Container */
+.toast-container {
+  position: fixed;
+  top: var(--space-6);
+  right: var(--space-6);
+  z-index: 9999;
+}
+
+.toast-list-enter-active,
+.toast-list-leave-active {
+  transition: all 0.3s ease;
+}
+
+.toast-list-enter-from,
+.toast-list-leave-to {
+  opacity: 0;
+  transform: translateX(100px);
+}
+
 /* Page-specific styles only */
 .login-wrapper {
   display: flex;
@@ -392,7 +437,6 @@ const handleSubmit = () => login()
   width: 100%;
   height: 40px;
   padding: var(--space-2) var(--space-3);
-  padding-right: 0;
   border: none;
   background: transparent;
   font-family: var(--font-family);
@@ -403,24 +447,6 @@ const handleSubmit = () => login()
 
 .input::placeholder {
   color: var(--color-text-light);
-}
-
-.password-dots {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  padding-right: var(--space-1);
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: var(--color-text);
-}
-
-.dot--error {
-  background-color: var(--color-error);
 }
 
 .toggle-btn {

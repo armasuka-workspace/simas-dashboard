@@ -27,6 +27,11 @@
   --color-error: #d64545;
   --color-success: #049787;
 
+  /* Colors - Toast */
+  --color-success-bg: #e6f7f5;
+  --color-error-bg: #fef2f2;
+  --color-primary-light-bg: #e6f7f5;
+
   /* Colors - Overlay */
   --color-overlay-blue: rgba(96, 165, 250, 0.2);
   --color-overlay-green: rgba(52, 211, 153, 0.15);
@@ -79,6 +84,7 @@
   --shadow-card: 0px 20px 40px -15px rgba(30, 64, 175, 0.12), 0px 0px 0px 1px rgba(226, 232, 240, 0.8);
   --shadow-field: 0px 2px 2px rgba(0, 0, 0, 0.04), 0px 1px 1px rgba(0, 0, 0, 0.06), 0px 0px 0.5px rgba(0, 0, 0, 0.06);
   --shadow-button: 0px 1px 1px rgba(0, 0, 0, 0.05);
+  --shadow-toast: 0px 10px 25px -5px rgba(0, 0, 0, 0.1), 0px 0px 0px 1px rgba(0, 0, 0, 0.05);
 }
 
 /* =============================================
