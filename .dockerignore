@@ -1,0 +1,65 @@
+# Dependencies
+node_modules
+.npm
+.yarn
+.pnpm
+
+# Build outputs
+.output
+.nuxt
+.dist
+
+# Development
+.nuxt
+.nitro
+.cache
+.output
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Git
+.git
+.gitignore
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Test coverage
+coverage
+.nyc_output
+
+# Documentation
+README.md
+docs
+*.md
+
+# CI/CD
+.github
+.gitlab-ci.yml
+.travis.yml
+
+# Docker
+Dockerfile*
+docker-compose*
+.docker
+
+# Misc
+*.local
+*.tmp
+*.temp
