@@ -13,6 +13,8 @@
   --color-text: #4f625f;
   --color-text-light: #a1a1aa;
   --color-text-white: #fcfcfc;
+  --color-text-white-90: rgba(252, 252, 252, 0.9);
+  --color-text-white-85: rgba(252, 252, 252, 0.85);
 
   /* Colors - Background */
   --color-bg: #f3f7f8;

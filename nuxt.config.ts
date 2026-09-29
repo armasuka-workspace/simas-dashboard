@@ -49,7 +49,9 @@ export default defineNuxtConfig({
   // ==============================================
   runtimeConfig: {
     public: {
-      apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api/v1',
+      // Base URL tanpa /api/v1 karena endpoint auth legacy (/auth/*) tidak memiliki prefix /api/v1
+      // API v1 routes (/api/v1/*) akan menggunakan endpoint lengkap dari composable
+      apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:8080',
       appUrl: process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000'
     }
   },
@@ -71,6 +73,18 @@ export default defineNuxtConfig({
   typescript: {
     strict: true,
     typeCheck: false // Disable during dev to avoid false positives
+  },
+
+  // ==============================================
+  // Vite Configuration
+  // ==============================================
+  vite: {
+    server: {
+      allowedHosts: [
+        '.trycloudflare.com',
+        'localhost'
+      ]
+    }
   },
 
   // ==============================================

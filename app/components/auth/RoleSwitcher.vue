@@ -1,8 +1,12 @@
 <script setup lang="ts">
 /**
- * RoleSwitcher - Tab switcher for Guru/Admin roles
+ * RoleSwitcher - Tab switcher for Admin Sekolah / Guru roles
+ * iPhone Duo responsive design
+ * Note: Super Admin is not visible in the role switcher
  */
 import type { UserRole } from '~/composables/useAuth'
+import PersonIcon from '~/assets/icons/person.svg'
+import PersonBookIcon from '~/assets/icons/person-book.svg'
 
 interface RoleOption {
   value: UserRole
@@ -19,20 +23,26 @@ const emit = defineEmits<{
   'update:modelValue': [value: UserRole]
 }>()
 
+// Only visible roles: Guru (left) and Admin Sekolah (right)
+// Super Admin is hidden from the UI
 const roles: RoleOption[] = [
   {
-    value: 'guru',
+    value: 'tenaga_pendidik',
     label: 'Guru',
-    icon: '/icons/person.svg',
+    icon: PersonIcon,
     iconAlt: 'Icon guru'
   },
   {
-    value: 'admin',
+    value: 'admin_sekolah',
     label: 'Admin Sekolah',
-    icon: '/icons/person-book.svg',
+    icon: PersonBookIcon,
     iconAlt: 'Icon admin sekolah'
   }
 ]
+
+// Computed references for direct access
+const guruRole = computed(() => roles[0])
+const adminRole = computed(() => roles[1])
 
 const selectRole = (role: UserRole) => {
   emit('update:modelValue', role)
@@ -43,26 +53,45 @@ const selectRole = (role: UserRole) => {
   <div class="role-switcher">
     <!-- Label -->
     <div class="role-label">
-      <span>Pilih Peran Akun</span>
+      <span>PILIH PERAN AKUN</span>
     </div>
 
     <!-- Tabs Container -->
     <div class="role-tabs">
+      <!-- Guru Tab -->
       <button
-        v-for="role in roles"
-        :key="role.value"
         type="button"
         class="role-tab"
-        :class="{ active: modelValue === role.value }"
-        @click="selectRole(role.value)"
+        :class="{ active: modelValue === 'tenaga_pendidik' }"
+        @click="selectRole('tenaga_pendidik')"
       >
         <img
-          :src="role.icon"
-          :alt="role.iconAlt"
+          v-if="guruRole"
+          :src="guruRole.icon"
+          :alt="guruRole.iconAlt"
           class="role-icon"
-          :class="{ 'icon-inactive': modelValue !== role.value }"
         />
-        <span class="role-text">{{ role.label }}</span>
+        <span v-if="guruRole" class="role-text" :class="{ 'text-active': modelValue === 'tenaga_pendidik' }">
+          {{ guruRole.label }}
+        </span>
+      </button>
+
+      <!-- Admin Sekolah Tab -->
+      <button
+        type="button"
+        class="role-tab"
+        :class="{ active: modelValue === 'admin_sekolah' }"
+        @click="selectRole('admin_sekolah')"
+      >
+        <img
+          v-if="adminRole"
+          :src="adminRole.icon"
+          :alt="adminRole.iconAlt"
+          class="role-icon"
+        />
+        <span v-if="adminRole" class="role-text" :class="{ 'text-active': modelValue === 'admin_sekolah' }">
+          {{ adminRole.label }}
+        </span>
       </button>
     </div>
   </div>
@@ -72,7 +101,11 @@ const selectRole = (role: UserRole) => {
 .role-switcher {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
+}
+
+.role-label {
+  text-align: center;
 }
 
 .role-label span {
@@ -90,7 +123,6 @@ const selectRole = (role: UserRole) => {
   background: var(--color-bg);
   border: 1px solid var(--color-bg);
   border-radius: 16px;
-  position: relative;
 }
 
 .role-tab {
@@ -99,47 +131,24 @@ const selectRole = (role: UserRole) => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 16px;
+  flex: 1;
+  height: 50px;
+  padding: 13px 17px;
   border-radius: 12px;
   border: none;
   background: transparent;
   cursor: pointer;
-  width: 214px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: hidden;
+  transition: all 0.2s ease;
 }
 
-/* Hover effect */
-.role-tab::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(4, 151, 135, 0.05);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.role-tab:hover::before {
-  opacity: 1;
-}
-
-/* Active tab */
 .role-tab.active {
-  padding: 13px 17px;
-  width: 216px;
   background: var(--color-bg-card);
   border: 1px solid rgba(226, 232, 240, 0.8);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
-  transform: scale(1);
+  box-shadow: 0px 1px 1px rgba(0, 0, 0, 0.05);
 }
 
-.role-tab.active::before {
-  opacity: 0;
-}
-
-/* Click animation */
-.role-tab:active {
-  transform: scale(0.98);
+.role-tab:not(.active) {
+  opacity: 1;
 }
 
 /* Icon */
@@ -147,19 +156,6 @@ const selectRole = (role: UserRole) => {
   width: 24px;
   height: 24px;
   flex-shrink: 0;
-  filter: grayscale(0%) brightness(1);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.role-icon.icon-inactive {
-  filter: grayscale(100%) brightness(0.5);
-  opacity: 0.7;
-}
-
-.role-tab.active .role-icon {
-  filter: grayscale(0%) brightness(1);
-  opacity: 1;
-  transform: scale(1.1);
 }
 
 /* Text */
@@ -167,31 +163,86 @@ const selectRole = (role: UserRole) => {
   font-size: var(--text-sm);
   font-weight: var(--font-semibold);
   color: var(--color-text);
-  text-align: center;
   white-space: nowrap;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s ease;
 }
 
-.role-tab.active .role-text {
+.role-text.text-active {
   font-weight: var(--font-bold);
   color: var(--color-primary);
 }
 
-/* Mobile: vertical layout */
+/* Mobile Responsive */
 @media (max-width: 640px) {
   .role-tabs {
-    flex-direction: column;
-    gap: var(--space-2);
+    padding: 5px;
+    gap: 3px;
   }
 
   .role-tab {
-    width: 100%;
-    padding: 10px 14px;
+    height: 44px;
+    padding: 10px 12px;
   }
 
   .role-tab.active {
-    width: 100%;
-    padding: 11px 15px;
+    padding: 11px 13px;
+  }
+
+  .role-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .role-text {
+    font-size: 12px;
+  }
+}
+
+/* iPhone Duo Foldable - Small Tablets */
+@media (min-width: 400px) and (max-width: 639px) {
+  .role-tabs {
+    padding: 6px;
+  }
+
+  .role-tab {
+    height: 46px;
+    padding: 11px 14px;
+    gap: 6px;
+  }
+
+  .role-tab.active {
+    padding: 12px 15px;
+  }
+
+  .role-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .role-text {
+    font-size: 13px;
+  }
+}
+
+/* Landscape Mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  .role-tab {
+    height: 36px;
+    padding: 8px 10px;
+    gap: 4px;
+  }
+
+  .role-tab.active {
+    padding: 9px 11px;
+  }
+
+  .role-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .role-text {
+    font-size: 11px;
   }
 }
 </style>

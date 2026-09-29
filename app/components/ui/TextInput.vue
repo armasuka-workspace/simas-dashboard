@@ -79,7 +79,7 @@ const handleInput = (event: Event) => {
   align-items: center;
   background: var(--color-bg-card);
   border: 1px solid var(--color-border-field);
-  border-radius: var(--radius-xl);
+  border-radius: 12px;
   box-shadow: var(--shadow-field);
   overflow: hidden;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
