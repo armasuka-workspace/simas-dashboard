@@ -4,6 +4,13 @@
  * Lightweight notification for success/error/info feedback
  */
 
+// Icon paths for inline SVG
+const iconPaths = {
+  success: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+  error: 'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z',
+  info: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
+}
+
 interface Props {
   type?: 'success' | 'error' | 'info'
   message: string
@@ -27,26 +34,19 @@ onMounted(() => {
     setTimeout(() => emit('close'), 300)
   }, props.duration)
 })
-
-const iconSrc = computed(() => {
-  switch (props.type) {
-    case 'success':
-      return '/icons/check-circle.svg'
-    case 'error':
-      return '/icons/x-circle.svg'
-    default:
-      return '/icons/info-circle.svg'
-  }
-})
 </script>
 
 <template>
   <Transition name="toast">
     <div v-if="isVisible" class="toast" :class="`toast--${type}`" role="alert">
-      <img :src="iconSrc" alt="" class="toast-icon" />
+      <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path :d="iconPaths[type]" />
+      </svg>
       <p class="toast-message">{{ message }}</p>
       <button class="toast-close" @click="emit('close')" aria-label="Close">
-        <img src="/icons/x.svg" alt="" class="close-icon" />
+        <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 18L18 6M6 6l12 12" />
+        </svg>
       </button>
     </div>
   </Transition>
@@ -90,11 +90,15 @@ const iconSrc = computed(() => {
 }
 
 .toast--success .toast-icon {
-  filter: invert(38%) sepia(55%) saturate(500%) hue-rotate(130deg) brightness(90%) contrast(90%);
+  color: var(--color-success);
 }
 
 .toast--error .toast-icon {
-  filter: invert(35%) sepia(60%) saturate(600%) hue-rotate(320deg) brightness(90%) contrast(90%);
+  color: var(--color-error);
+}
+
+.toast--info .toast-icon {
+  color: var(--color-primary);
 }
 
 .toast-message {
@@ -132,6 +136,7 @@ const iconSrc = computed(() => {
 .close-icon {
   width: 14px;
   height: 14px;
+  color: var(--color-text);
   opacity: 0.6;
 }
 

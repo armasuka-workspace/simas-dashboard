@@ -1,14 +1,13 @@
 <script setup lang="ts">
 /**
- * Dashboard Page
- * Main dashboard after successful login
+ * Guru (Tenaga Pendidik) Dashboard Page
+ * Placeholder for testing - only displays title
  */
 definePageMeta({
   middleware: ['auth']
 })
 
 const { logout, getUser } = useAuth()
-
 const user = getUser()
 </script>
 
@@ -20,15 +19,15 @@ const user = getUser()
         <!-- Logo -->
         <div class="header-brand">
           <img
-            src="~/assets/icons/graduation-cap.svg"
+            src="~/assets/images/Logo.png"
             alt="SIMAS Logo"
             class="header-logo"
           />
-          <span class="header-title">SIMAS</span>
         </div>
 
         <!-- User Info & Logout -->
         <div class="header-actions">
+          <span class="user-role">Guru</span>
           <span class="user-name">{{ user?.name || 'User' }}</span>
           <UiButton
             variant="primary"
@@ -44,8 +43,9 @@ const user = getUser()
     <!-- Main Content -->
     <main class="dashboard-main">
       <div class="dashboard-content">
-        <h1 class="page-title">Dashboard</h1>
-        <p class="page-subtitle">Selamat datang di SIMAS!</p>
+        <h1 class="page-title">Dashboard Guru</h1>
+        <p class="page-subtitle">Halaman ini untuk testing - konten akan ditambahkan nanti</p>
+        <p class="user-info">Logged in as: {{ user?.email || 'Unknown' }}</p>
       </div>
     </main>
   </div>
@@ -78,20 +78,24 @@ const user = getUser()
 }
 
 .header-logo {
-  width: 32px;
-  height: 32px;
-}
-
-.header-title {
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-  color: var(--color-heading);
+  height: 24px;
+  width: auto;
+  object-fit: contain;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.user-role {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  background: var(--color-primary);
+  color: white;
+  border-radius: var(--radius-full);
 }
 
 .user-name {
@@ -120,5 +124,11 @@ const user = getUser()
 .page-subtitle {
   font-size: var(--text-base);
   color: var(--color-text);
+  margin-bottom: 16px;
+}
+
+.user-info {
+  font-size: var(--text-sm);
+  color: var(--color-text-light);
 }
 </style>
