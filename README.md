@@ -44,7 +44,7 @@ NUXT_PUBLIC_API_BASE_URL=http://localhost:8080   # host saja, tanpa /api/v1
 NUXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-Daftar lengkap (port, database, dll.) ada di `.env.example`.
+`NUXT_PUBLIC_API_BASE_URL` dibaca saat runtime dan dipakai juga untuk `connect-src` CSP (`server/middleware/security-headers.ts`, hanya aktif di produksi). Daftar lengkap (port, database, dll.) ada di `.env.example`.
 
 ## Struktur
 
@@ -57,7 +57,7 @@ app/
 ├── middleware/   # route-guard.global.ts
 ├── pages/        # auth/, register-sekolah/, super-admin/, admin-sekolah/, guru/
 └── plugins/      # api.ts, session.client.ts
-server/routes/    # /health
+server/           # routes/ (/health), middleware/ (security header)
 test/nuxt/        # Tes
 docs/             # api/ (kontrak backend), architecture/, prd/
 ```
@@ -71,6 +71,8 @@ docker compose down
 ```
 
 Healthcheck memakai `GET /health`.
+
+Syarat: isi `JWT_SECRET` dan `POSTGRES_PASSWORD` di `.env` (compose menolak jalan jika kosong), dan repo backend harus ada di `../simas-backend`. Port database dan Redis tidak dibuka ke host.
 
 ## Dokumentasi
 

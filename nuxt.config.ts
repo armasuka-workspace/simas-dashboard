@@ -2,28 +2,6 @@
  * Nuxt Configuration
  * SIMAS Dashboard Application
  */
-const API_BASE_URL = process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:8080'
-
-const SECURITY_HEADERS: Record<string, string> = process.env.NODE_ENV === 'production'
-  ? {
-      'Content-Security-Policy': [
-        "default-src 'self'",
-        "script-src 'self' 'unsafe-inline'",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com",
-        "img-src 'self' data: blob:",
-        `connect-src 'self' ${API_BASE_URL}`,
-        "object-src 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-        "frame-ancestors 'none'"
-      ].join('; '),
-      'X-Frame-Options': 'DENY',
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'strict-origin-when-cross-origin'
-    }
-  : {}
-
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
   // Temporarily disabled during the Nuxt 4.7.1 upgrade (DevTools is no longer bundled with Nuxt)
@@ -62,7 +40,7 @@ export default defineNuxtConfig({
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' }
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap' }
       ]
     }
   },
@@ -74,7 +52,7 @@ export default defineNuxtConfig({
     public: {
       // Base URL tanpa /api/v1 karena endpoint auth legacy (/auth/*) tidak memiliki prefix /api/v1
       // API v1 routes (/api/v1/*) akan menggunakan endpoint lengkap dari composable
-      apiBaseUrl: API_BASE_URL,
+      apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:8080',
       appUrl: process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000'
     }
   },
@@ -97,10 +75,7 @@ export default defineNuxtConfig({
   nitro: {
     preset: 'node-server',
     routeRules: {
-      '/health': { headers: { 'cache-control': 'no-cache' } },
-      // Security headers (production only: the dev server needs eval/websocket for HMR).
-      // 'unsafe-inline' scripts: Nuxt SSR inlines its payload; tighten with nonces if needed.
-      '/**': { headers: SECURITY_HEADERS }
+      '/health': { headers: { 'cache-control': 'no-cache' } }
     }
   },
 
