@@ -367,7 +367,7 @@ onMounted(initFromUrl)
 }
 
 .page-head__title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 36px;
   font-weight: 800;
   color: #0f172a;
@@ -376,7 +376,7 @@ onMounted(initFromUrl)
 }
 
 .page-head__desc {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 16px;
   font-weight: 400;
   color: #475569;
@@ -412,7 +412,7 @@ onMounted(initFromUrl)
 }
 
 .field__label {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 600;
   color: #4f625f;
@@ -437,7 +437,7 @@ onMounted(initFromUrl)
   width: 100%;
   height: 46px;
   padding: 13px 14px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   color: #131b2e;
   background: #ffffff;
@@ -573,7 +573,7 @@ onMounted(initFromUrl)
 }
 
 .checkbox__text {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 400;
   color: #4f625f;
@@ -598,7 +598,7 @@ onMounted(initFromUrl)
   color: #a1a1aa;
   border: none;
   border-radius: 12px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 600;
   cursor: not-allowed;
@@ -629,7 +629,7 @@ onMounted(initFromUrl)
 }
 
 .login-link__text {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   color: #4f625f;
 }
@@ -637,7 +637,7 @@ onMounted(initFromUrl)
 .login-link__btn {
   background: none;
   border: none;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 600;
   color: #049787;
@@ -681,21 +681,21 @@ onMounted(initFromUrl)
 }
 
 .state__title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 36px;
   font-weight: 800;
   color: #0f172a;
 }
 
 .state__msg {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 16px;
   color: #4f625f;
   line-height: 24px;
 }
 
 .state__hint {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   color: #a1a1aa;
 }
@@ -710,7 +710,7 @@ onMounted(initFromUrl)
   color: #ffffff;
   border: none;
   border-radius: 12px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -752,7 +752,7 @@ onMounted(initFromUrl)
 }
 
 .modal__title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 18px;
   font-weight: 700;
   color: #0f172a;
@@ -782,7 +782,7 @@ onMounted(initFromUrl)
 }
 
 .modal__desc {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   color: #4f625f;
   line-height: 20px;
@@ -806,7 +806,7 @@ onMounted(initFromUrl)
   max-width: 200px;
   height: 48px;
   text-align: center;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 24px;
   font-weight: 600;
   letter-spacing: 8px;
@@ -823,7 +823,7 @@ onMounted(initFromUrl)
 }
 
 .otp-error {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   color: #d64545;
   text-align: center;
@@ -843,7 +843,7 @@ onMounted(initFromUrl)
 }
 
 .otp-timer__text {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 12px;
   color: #a1a1aa;
 }
@@ -862,7 +862,7 @@ onMounted(initFromUrl)
   width: 100%;
   height: 40px;
   border-radius: 12px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
