@@ -3,7 +3,8 @@
  * Handles school invitation flow for Super Admin
  */
 
-import type { UserRole } from './useAuth'
+import { normalizeError } from '~/api/core/errors'
+import type { SchoolInvitationResponse as InvitationResponse } from '~/api/types/invitation'
 
 // ============================================
 // Type Definitions
@@ -14,16 +15,15 @@ export interface InvitationRequest {
   name: string
 }
 
-export interface InvitationResponse {
-  message: string
-  invitation_token: string
-  email: string
-  expires_at: string
-}
+export type { InvitationResponse }
 
-export interface ApiError {
-  code: string
-  message: string
+/** The invitation token is the `token` query parameter of the link the backend returns (contract #12). */
+export const tokenFromLink = (link: string | undefined): string => {
+  try {
+    return new URL(link ?? '').searchParams.get('token') ?? ''
+  } catch {
+    return ''
+  }
 }
 
 // ============================================
@@ -31,8 +31,7 @@ export interface ApiError {
 // ============================================
 
 export const useSekolahInvitation = () => {
-  const config = useRuntimeConfig()
-  const { getToken } = useAuth()
+  const api = useApi()
 
   const isLoading = ref(false)
   const error = ref<string | null>(null)
@@ -47,30 +46,21 @@ export const useSekolahInvitation = () => {
     invitationResult.value = null
 
     try {
-      const token = getToken()
-      if (!token) {
-        error.value = 'Token tidak ditemukan. Silakan login ulang.'
-        return null
-      }
-
-      const response = await $fetch<InvitationResponse>(`${config.public.apiBaseUrl}/api/v1/admin/sekolah/invitation`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: data
-      })
+      // The client sends the access token and refuses (without a network call) when there is none.
+      const response = await api.admin.createSchoolInvitation(data)
 
       invitationResult.value = response
       return response
-    } catch (err: any) {
-      if (err.statusCode === 401) {
+    } catch (e) {
+      const err = normalizeError(e)
+      if (err.kind === 'unauthenticated' && err.status === null) {
+        error.value = 'Token tidak ditemukan. Silakan login ulang.'
+      } else if (err.status === 401) {
         error.value = 'Sesi habis. Silakan login ulang.'
-      } else if (err.statusCode === 403) {
+      } else if (err.status === 403) {
         error.value = 'Anda tidak memiliki akses untuk fitur ini.'
       } else {
-        error.value = err.data?.message || err.message || 'Terjadi kesalahan'
+        error.value = err.serverMessage || err.detail || 'Terjadi kesalahan'
       }
       return null
     } finally {

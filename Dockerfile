@@ -1,74 +1,70 @@
 # ==============================================
 # SIMAS Frontend Dockerfile
-# Production-ready multi-stage build
+# Bun for dependencies, Node 22 for build + runtime
+# (Nuxt 4 requires Node ^22.19 || ^24.11)
 # ==============================================
 
 # ==============================================
-# Stage 1: Dependencies
+# Stage 1: Base (Node 22 + Bun)
 # ==============================================
-FROM node:20-alpine AS deps
+FROM node:22-alpine AS base
 
 RUN apk add --no-cache libc6-compat
+COPY --from=oven/bun:1.4.0-alpine /usr/local/bin/bun /usr/local/bin/bun
 
 WORKDIR /app
 
-# Copy package files
-COPY package*.json ./
+# ==============================================
+# Stage 2: Dependencies
+# ==============================================
+FROM base AS deps
 
-# Install dependencies
-RUN npm ci --legacy-peer-deps
+COPY package.json bun.lock ./
+
+# --ignore-scripts: postinstall (nuxt prepare) needs the sources; the build stage runs it
+RUN bun install --frozen-lockfile --ignore-scripts
 
 # ==============================================
-# Stage 2: Builder
+# Stage 3: Builder
 # ==============================================
-FROM node:20-alpine AS builder
+FROM base AS builder
 
-WORKDIR /app
-
-# Copy dependencies from deps stage
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Build the application
-RUN npm run build
+RUN bun run build
 
 # ==============================================
-# Stage 3: Production Runner
+# Stage 4: Production Runner
 # ==============================================
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 
 LABEL maintainer="SIMAS Team"
 LABEL description="SIMAS Frontend Application"
 
-# Install dumb-init for proper signal handling
+# dumb-init: proper signal handling, curl: healthcheck
 RUN apk add --no-cache dumb-init curl
 
-# Create non-root user for security
+# Non-root user
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nuxtjs
 
 WORKDIR /app
 
-# Set ownership
 RUN mkdir -p .output && chown nuxtjs:nodejs .output
 
-# Copy built application
 COPY --from=builder --chown=nuxtjs:nodejs /app/.output ./.output
-COPY --from=builder --chown=nuxtjs:nodejs /app/package.json ./
 
-# Set environment variables
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3000
 
-# Expose port
 EXPOSE 3000
 
-# Health check
+# GET /health is served by server/routes/health.get.ts
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:3000/health || exit 1
 
-# Start the application
 USER nuxtjs
 ENTRYPOINT ["dumb-init", "--"]
 CMD ["node", ".output/server/index.mjs"]

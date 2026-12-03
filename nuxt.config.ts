@@ -2,9 +2,32 @@
  * Nuxt Configuration
  * SIMAS Dashboard Application
  */
+const API_BASE_URL = process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:8080'
+
+const SECURITY_HEADERS: Record<string, string> = process.env.NODE_ENV === 'production'
+  ? {
+      'Content-Security-Policy': [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com",
+        "img-src 'self' data: blob:",
+        `connect-src 'self' ${API_BASE_URL}`,
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'"
+      ].join('; '),
+      'X-Frame-Options': 'DENY',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin'
+    }
+  : {}
+
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
-  devtools: { enabled: true },
+  // Temporarily disabled during the Nuxt 4.7.1 upgrade (DevTools is no longer bundled with Nuxt)
+  devtools: { enabled: false },
 
   // ==============================================
   // Modules
@@ -12,7 +35,8 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/ui',
     '@nuxt/image',
-    '@nuxt/scripts'
+    '@nuxt/scripts',
+    '@nuxt/eslint'
   ],
 
   // ==============================================
@@ -36,7 +60,6 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#049787' }
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' }
@@ -51,9 +74,21 @@ export default defineNuxtConfig({
     public: {
       // Base URL tanpa /api/v1 karena endpoint auth legacy (/auth/*) tidak memiliki prefix /api/v1
       // API v1 routes (/api/v1/*) akan menggunakan endpoint lengkap dari composable
-      apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:8080',
+      apiBaseUrl: API_BASE_URL,
       appUrl: process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000'
     }
+  },
+
+  // ==============================================
+  // Rendering
+  // ==============================================
+  // The session lives only in the browser, so the three protected areas render client-side
+  // (no flash of protected HTML, no hydration mismatch). Public pages, login and registration stay SSR.
+  // This is UX only: the backend still enforces every role.
+  routeRules: {
+    '/super-admin/**': { ssr: false },
+    '/admin-sekolah/**': { ssr: false },
+    '/guru/**': { ssr: false }
   },
 
   // ==============================================
@@ -62,8 +97,10 @@ export default defineNuxtConfig({
   nitro: {
     preset: 'node-server',
     routeRules: {
-      '/api/**': { cors: true },
-      '/health': { headers: { 'cache-control': 'no-cache' } }
+      '/health': { headers: { 'cache-control': 'no-cache' } },
+      // Security headers (production only: the dev server needs eval/websocket for HMR).
+      // 'unsafe-inline' scripts: Nuxt SSR inlines its payload; tighten with nonces if needed.
+      '/**': { headers: SECURITY_HEADERS }
     }
   },
 

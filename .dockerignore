@@ -63,3 +63,7 @@ docker-compose*
 *.local
 *.tmp
 *.temp
+
+# Local tooling binaries
+cloudflared.exe
+*.exe

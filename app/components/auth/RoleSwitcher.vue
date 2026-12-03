@@ -5,17 +5,14 @@
  * Note: Super Admin is not visible in the role switcher
  */
 import type { UserRole } from '~/composables/useAuth'
-import PersonIcon from '~/assets/icons/person.svg'
-import PersonBookIcon from '~/assets/icons/person-book.svg'
 
 interface RoleOption {
   value: UserRole
   label: string
-  icon: string
-  iconAlt: string
+  iconClass: string
 }
 
-const props = defineProps<{
+defineProps<{
   modelValue: UserRole
 }>()
 
@@ -29,14 +26,12 @@ const roles: RoleOption[] = [
   {
     value: 'tenaga_pendidik',
     label: 'Guru',
-    icon: PersonIcon,
-    iconAlt: 'Icon guru'
+    iconClass: 'role-icon--guru'
   },
   {
     value: 'admin_sekolah',
     label: 'Admin Sekolah',
-    icon: PersonBookIcon,
-    iconAlt: 'Icon admin sekolah'
+    iconClass: 'role-icon--admin'
   }
 ]
 
@@ -65,12 +60,7 @@ const selectRole = (role: UserRole) => {
         :class="{ active: modelValue === 'tenaga_pendidik' }"
         @click="selectRole('tenaga_pendidik')"
       >
-        <img
-          v-if="guruRole"
-          :src="guruRole.icon"
-          :alt="guruRole.iconAlt"
-          class="role-icon"
-        />
+        <span v-if="guruRole" class="role-icon" :class="guruRole.iconClass" aria-hidden="true" />
         <span v-if="guruRole" class="role-text" :class="{ 'text-active': modelValue === 'tenaga_pendidik' }">
           {{ guruRole.label }}
         </span>
@@ -83,12 +73,7 @@ const selectRole = (role: UserRole) => {
         :class="{ active: modelValue === 'admin_sekolah' }"
         @click="selectRole('admin_sekolah')"
       >
-        <img
-          v-if="adminRole"
-          :src="adminRole.icon"
-          :alt="adminRole.iconAlt"
-          class="role-icon"
-        />
+        <span v-if="adminRole" class="role-icon" :class="adminRole.iconClass" aria-hidden="true" />
         <span v-if="adminRole" class="role-text" :class="{ 'text-active': modelValue === 'admin_sekolah' }">
           {{ adminRole.label }}
         </span>
@@ -137,6 +122,7 @@ const selectRole = (role: UserRole) => {
   border-radius: 12px;
   border: none;
   background: transparent;
+  color: var(--color-text);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -145,17 +131,30 @@ const selectRole = (role: UserRole) => {
   background: var(--color-bg-card);
   border: 1px solid rgba(226, 232, 240, 0.8);
   box-shadow: 0px 1px 1px rgba(0, 0, 0, 0.05);
+  color: var(--color-primary);
 }
 
 .role-tab:not(.active) {
   opacity: 1;
 }
 
-/* Icon */
+/* Icon: SVG used as a mask so it follows the tab's text colour (grey idle, green active) */
 .role-icon {
   width: 24px;
   height: 24px;
   flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+  transition: background-color 0.2s ease;
+}
+
+.role-icon--guru {
+  --icon: url('~/assets/icons/person.svg');
+}
+
+.role-icon--admin {
+  --icon: url('~/assets/icons/person-book.svg');
 }
 
 /* Text */

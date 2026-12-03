@@ -6,6 +6,9 @@
  */
 import type { UserRole } from '~/composables/useAuth'
 
+import IconEye from '~/assets/icons/eye.svg'
+import IconEyeOff from '~/assets/icons/eye-off.svg'
+
 definePageMeta({ layout: false })
 
 // ============================================
@@ -59,9 +62,9 @@ const roleLabels: Record<UserRole, { title: string; description: string; fieldLa
   },
   tenaga_pendidik: {
     title: 'Akses Guru',
-    description: 'Silakan masukkan NIP atau email dan kata sandi Anda.',
-    fieldLabel: 'NIP / Email',
-    fieldPlaceholder: 'Masukkan NIP atau email',
+    description: 'Silakan masukkan NIP atau NUPTK dan kata sandi Anda.',
+    fieldLabel: 'NIP / NUPTK',
+    fieldPlaceholder: 'Masukkan NIP atau NUPTK',
     buttonText: 'Masuk sebagai Guru'
   }
 }
@@ -88,6 +91,8 @@ const handleSubmit = async () => {
   const result = await login()
   if (result?.success) {
     showToast('success', 'Login berhasil! Mengalihkan ke dashboard...')
+  } else if (result?.forcePasswordUpdate) {
+    showToast('info', result.error ?? '')
   } else if (result?.error) {
     showToast('error', result.error)
   }
@@ -131,7 +136,7 @@ const handleSubmit = async () => {
           </div>
           <h1 class="brand-heading">
             Kelola Aktivitas Akademik<br />
-            dengan Mudah &amp; Cepat
+            dengan Mudah&nbsp;&amp;&nbsp;Cepat
           </h1>
           <p class="brand-description">
             Kemudahan kelola presensi, hingga administrasi akademik
@@ -152,7 +157,7 @@ const handleSubmit = async () => {
                 :class="{ active: role === 'tenaga_pendidik' }"
                 @click="role = 'tenaga_pendidik'"
               >
-                <img src="~/assets/icons/person.svg" alt="" class="role-icon" />
+                <span class="role-icon role-icon--guru" aria-hidden="true" />
                 <span :class="{ 'text-active': role === 'tenaga_pendidik' }">Guru</span>
               </button>
               <!-- Admin Sekolah (RIGHT) -->
@@ -162,7 +167,7 @@ const handleSubmit = async () => {
                 :class="{ active: role === 'admin_sekolah' }"
                 @click="role = 'admin_sekolah'"
               >
-                <img src="~/assets/icons/person-book.svg" alt="" class="role-icon" />
+                <span class="role-icon role-icon--admin" aria-hidden="true" />
                 <span :class="{ 'text-active': role === 'admin_sekolah' }">Admin Sekolah</span>
               </button>
             </div>
@@ -201,7 +206,7 @@ const handleSubmit = async () => {
                   autocomplete="current-password"
                 />
                 <button type="button" class="toggle-btn" @click="togglePassword" aria-label="Toggle password visibility">
-                  <img :src="showPassword ? '~/assets/icons/eye-off.svg' : '~/assets/icons/eye.svg'" alt="" class="toggle-icon" />
+                  <img :src="showPassword ? IconEyeOff : IconEye" alt="" class="toggle-icon" />
                 </button>
               </div>
               <p v-if="errors.password" class="field-error">{{ errors.password }}</p>
@@ -250,8 +255,8 @@ const handleSubmit = async () => {
         <div class="hero">
           <span class="badge">Tahun Ajaran {{ currentAcademicYear }}</span>
           <h1 class="hero-heading">
-            Kelola Aktivitas Akademik<br />
-            dengan Mudah &amp; Cepat
+            Kelola Aktivitas Akademik
+            dengan Mudah&nbsp;&amp;&nbsp;Cepat
           </h1>
           <p class="hero-description">
             Kemudahan kelola presensi, hingga administrasi akademik
@@ -294,7 +299,7 @@ const handleSubmit = async () => {
                 autocomplete="current-password"
               />
               <button type="button" class="toggle-btn" @click="togglePassword" aria-label="Toggle password visibility">
-                <img :src="showPassword ? '~/assets/icons/eye-off.svg' : '~/assets/icons/eye.svg'" alt="" class="toggle-icon" />
+                <img :src="showPassword ? IconEyeOff : IconEye" alt="" class="toggle-icon" />
               </button>
             </div>
             <p v-if="errors.password" class="field-error">{{ errors.password }}</p>
@@ -323,7 +328,7 @@ const handleSubmit = async () => {
   </div>
 </template>
 
-<style>
+<style scoped>
 /* Toast Container */
 .toast-container {
   position: fixed;
@@ -354,8 +359,9 @@ const handleSubmit = async () => {
 /* Page wrapper */
 .login-wrapper {
   display: flex;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -599,6 +605,18 @@ const handleSubmit = async () => {
   width: 24px;
   height: 24px;
   flex-shrink: 0;
+  background-color: currentColor; /* follows the tab colour: grey idle, green active */
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+  transition: background-color 0.2s ease;
+}
+
+.role-icon--guru {
+  --icon: url('~/assets/icons/person.svg');
+}
+
+.role-icon--admin {
+  --icon: url('~/assets/icons/person-book.svg');
 }
 
 /* Form Header Mobile */
@@ -759,12 +777,17 @@ const handleSubmit = async () => {
    Split panel design
    ============================================ */
 
-/* Left Panel */
+/* Left Panel
+   Fluid by design: the panel is a size container, so every size below scales
+   with the panel's own width (cqi), not the viewport. Works for any split ratio
+   (desktop, tablet, foldable unfolded) without per-device breakpoints. */
 .panel-left {
   position: relative;
   width: 45%;
-  height: 100vh;
+  height: 100%;
+  flex-shrink: 0;
   overflow: hidden;
+  container-type: inline-size;
 }
 
 /* Background layers */
@@ -786,7 +809,7 @@ const handleSubmit = async () => {
 /* Bottom Line Desktop */
 .bottom-line-desktop {
   position: absolute;
-  bottom: 40px;
+  bottom: clamp(16px, 5cqi, 40px);
   left: 0;
   right: 0;
   display: flex;
@@ -799,39 +822,37 @@ const handleSubmit = async () => {
   height: auto;
 }
 
+/* Brand on top, hero centred in the remaining space, nothing absolutely positioned */
 .panel-content {
   position: relative;
   z-index: 10;
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: var(--space-10);
+  padding: clamp(24px, 8cqi, 56px) clamp(24px, 10cqi, 64px) clamp(48px, 12cqi, 88px);
+  overflow-y: auto;
 }
 
 .brand {
-  position: absolute;
-  top: var(--space-10);
-  left: 10%;
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  flex-shrink: 0;
 }
 
 .brand-logo {
-  height: 36px;
+  height: clamp(28px, 8cqi, 36px);
   width: auto;
   object-fit: contain;
 }
 
 .hero {
-  position: absolute;
-  top: 50%;
-  left: 10%;
-  transform: translateY(-50%);
+  margin-block: auto;
+  padding-block: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  max-width: 480px;
+  gap: clamp(var(--space-4), 4cqi, var(--space-6));
+  max-width: 30rem;
 }
 
 .badge {
@@ -843,23 +864,26 @@ const handleSubmit = async () => {
   border-radius: var(--radius-full);
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--color-text-white-90);
   align-self: flex-start;
 }
 
 .hero-heading {
-  font-size: 42px;
+  font-size: clamp(1.5rem, 9cqi, 2.625rem);
   font-weight: 700;
   color: var(--color-text-white);
   line-height: 1.2;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .hero-description {
-  font-size: 16px;
+  font-size: clamp(0.875rem, 3.6cqi, 1rem);
   font-weight: 600;
   color: var(--color-text-white-85);
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .spacer {
@@ -870,8 +894,10 @@ const handleSubmit = async () => {
 .panel-right {
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: safe center; /* never push the top of the form off-screen on short viewports */
   justify-content: center;
+  min-width: 0;
+  overflow-y: auto;
   padding: var(--space-12);
   background: var(--color-bg-card);
 }
@@ -1068,17 +1094,8 @@ const handleSubmit = async () => {
     width: 40%;
   }
 
-  .hero-heading {
-    font-size: 28px;
-  }
 
-  .brand-name {
-    font-size: 22px;
-  }
 
-  .hero-description {
-    font-size: 14px;
-  }
 
   .panel-right {
     padding: var(--space-8);
@@ -1095,13 +1112,7 @@ const handleSubmit = async () => {
     width: 42%;
   }
 
-  .hero-heading {
-    font-size: 34px;
-  }
 
-  .hero-description {
-    font-size: 15px;
-  }
 
   .panel-right {
     padding: var(--space-8);
@@ -1114,18 +1125,8 @@ const handleSubmit = async () => {
     width: 45%;
   }
 
-  .hero-heading {
-    font-size: 42px;
-  }
 
-  .brand-name {
-    font-size: 28px;
-  }
 
-  .brand-logo {
-    height: 36px;
-    width: auto;
-  }
 }
 
 /* ============================================
@@ -1159,17 +1160,8 @@ const handleSubmit = async () => {
     gap: var(--space-6);
   }
 
-  .hero {
-    left: 8%;
-  }
 
-  .hero-heading {
-    font-size: 28px;
-  }
 
-  .hero-description {
-    font-size: 14px;
-  }
 }
 
 /* iPhone Duo - When folded (portrait segments) */
@@ -1275,13 +1267,7 @@ const handleSubmit = async () => {
     max-width: 420px;
   }
 
-  .hero-heading {
-    font-size: 32px;
-  }
 
-  .hero-description {
-    font-size: 14px;
-  }
 }
 
 /* ============================================

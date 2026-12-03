@@ -3,6 +3,9 @@
  * Update Password Page
  * For force password update flow after first login or password reset
  */
+import IconEye from '~/assets/icons/eye.svg'
+import IconEyeOff from '~/assets/icons/eye-off.svg'
+
 definePageMeta({ layout: false })
 
 const route = useRoute()
@@ -41,8 +44,8 @@ const validatePassword = (password: string): string => {
   if (!password) {
     return 'Kata sandi wajib diisi'
   }
-  if (password.length < 8) {
-    return 'Kata sandi minimal 8 karakter'
+  if (password.length < 8 || password.length > 16) {
+    return 'Kata sandi harus 8-16 karakter'
   }
   if (!/[A-Z]/.test(password)) {
     return 'Kata sandi harus mengandung huruf besar'
@@ -53,8 +56,8 @@ const validatePassword = (password: string): string => {
   if (!/\d/.test(password)) {
     return 'Kata sandi harus mengandung angka'
   }
-  if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
-    return 'Kata sandi harus mengandung simbol'
+  if (!/[!@#$%&*]/.test(password)) {
+    return 'Kata sandi harus mengandung simbol (!@#$%&*)'
   }
   return ''
 }
@@ -158,11 +161,11 @@ if (!tempToken.value) {
         <div class="requirements">
           <p class="requirements-title">Kata sandi harus mengandung:</p>
           <ul class="requirements-list">
-            <li>Minimal 8 karakter</li>
+            <li>8-16 karakter</li>
             <li>Huruf besar (A-Z)</li>
             <li>Huruf kecil (a-z)</li>
             <li>Angka (0-9)</li>
-            <li>Simbol (!@#$%^&amp;* dst)</li>
+            <li>Simbol (!@#$%&amp;*)</li>
           </ul>
         </div>
 
@@ -185,7 +188,7 @@ if (!tempToken.value) {
                 @click="togglePassword('old')"
               >
                 <img
-                  :src="showOldPassword ? '~/assets/icons/eye-off.svg' : '~/assets/icons/eye.svg'"
+                  :src="showOldPassword ? IconEyeOff : IconEye"
                   alt=""
                   class="toggle-icon"
                 />
@@ -211,7 +214,7 @@ if (!tempToken.value) {
                 @click="togglePassword('new')"
               >
                 <img
-                  :src="showNewPassword ? '~/assets/icons/eye-off.svg' : '~/assets/icons/eye.svg'"
+                  :src="showNewPassword ? IconEyeOff : IconEye"
                   alt=""
                   class="toggle-icon"
                 />
@@ -237,7 +240,7 @@ if (!tempToken.value) {
                 @click="togglePassword('confirm')"
               >
                 <img
-                  :src="showConfirmPassword ? '~/assets/icons/eye-off.svg' : '~/assets/icons/eye.svg'"
+                  :src="showConfirmPassword ? IconEyeOff : IconEye"
                   alt=""
                   class="toggle-icon"
                 />

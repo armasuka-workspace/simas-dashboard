@@ -3,13 +3,8 @@
  * Super Admin Dashboard Page
  * Includes: Generate School Invitation
  */
-definePageMeta({
-  middleware: ['auth']
-})
-
 const { logout, getUser } = useAuth()
 const { generateInvitation, isLoading, error, invitationResult, reset } = useSekolahInvitation()
-const config = useRuntimeConfig()
 
 const user = getUser()
 
@@ -75,9 +70,8 @@ const handleReset = () => {
 
 // Copy to clipboard
 const copyLink = () => {
-  if (invitationResult.value) {
-    const link = `${window.location.origin}/auth/register-sekolah?token=${invitationResult.value.invitation_token}`
-    navigator.clipboard.writeText(link)
+  if (invitationResult.value?.link) {
+    navigator.clipboard.writeText(invitationResult.value.link)
     alert('Link berhasil disalin!')
   }
 }
@@ -201,18 +195,18 @@ const isFormFilled = computed(() =>
               <div class="invitation-details">
                 <div class="detail-row">
                   <span class="detail-label">Token:</span>
-                  <code class="detail-value">{{ invitationResult.invitation_token }}</code>
+                  <code class="detail-value">{{ tokenFromLink(invitationResult.link) }}</code>
                 </div>
                 <div class="detail-row">
-                  <span class="detail-label">Berlaku hingga:</span>
-                  <span class="detail-value">{{ new Date(invitationResult.expires_at).toLocaleString('id-ID') }}</span>
+                  <span class="detail-label">Berlaku:</span>
+                  <span class="detail-value">{{ invitationResult.expired_in_days }} hari (sekali pakai)</span>
                 </div>
               </div>
 
               <div class="link-preview">
                 <span class="link-label">Link Undangan:</span>
                 <code class="link-value">
-                  {{ config.public.appUrl }}/auth/register-sekolah?token={{ invitationResult.invitation_token }}
+                  {{ invitationResult.link }}
                 </code>
               </div>
 
