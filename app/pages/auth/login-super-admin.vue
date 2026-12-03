@@ -4,6 +4,9 @@
  * Hidden from main login page - accessed via direct URL
  * Route: /auth/login-super-admin
  */
+import IconEye from '~/assets/icons/eye.svg'
+import IconEyeOff from '~/assets/icons/eye-off.svg'
+
 definePageMeta({ layout: false })
 
 // Composables
@@ -130,7 +133,7 @@ const handleSubmit = async () => {
                   autocomplete="current-password"
                 />
                 <button type="button" class="toggle-btn" @click="togglePassword" aria-label="Toggle password visibility">
-                  <img :src="showPassword ? '~/assets/icons/eye-off.svg' : '~/assets/icons/eye.svg'" alt="" class="toggle-icon" />
+                  <img :src="showPassword ? IconEyeOff : IconEye" alt="" class="toggle-icon" />
                 </button>
               </div>
               <p v-if="errors.password" class="field-error">{{ errors.password }}</p>
@@ -223,7 +226,7 @@ const handleSubmit = async () => {
                 autocomplete="current-password"
               />
               <button type="button" class="toggle-btn" @click="togglePassword" aria-label="Toggle password visibility">
-                <img :src="showPassword ? '~/assets/icons/eye-off.svg' : '~/assets/icons/eye.svg'" alt="" class="toggle-icon" />
+                <img :src="showPassword ? IconEyeOff : IconEye" alt="" class="toggle-icon" />
               </button>
             </div>
             <p v-if="errors.password" class="field-error">{{ errors.password }}</p>
@@ -252,7 +255,7 @@ const handleSubmit = async () => {
   </div>
 </template>
 
-<style>
+<style scoped>
 /* Toast Container */
 .toast-container {
   position: fixed;

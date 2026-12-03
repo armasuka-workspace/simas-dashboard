@@ -3,19 +3,19 @@
  * Handles login logic, validation, and auth state
  */
 
+import { resolvePostLoginPath } from '~/api/core/route-policy'
+import { normalizeError } from '~/api/core/errors'
+import type { ApiError } from '~/api/core/errors'
+import type { LoginInternalBody, SessionUser, UserRole } from '~/api/types/auth'
+
 // ============================================
 // Type Definitions
 // ============================================
 
-export type UserRole = 'super_admin' | 'admin_sekolah' | 'tenaga_pendidik'
+export type { UserRole } from '~/api/types/auth'
 
-export interface User {
-  id: string
-  email: string
-  name: string
-  role: UserRole
-  sekolah_id?: string
-}
+/** The user stored with the session (see SessionUser for the optional fields) */
+export type User = SessionUser
 
 export interface LoginCredentials {
   identifier: string
@@ -35,71 +35,17 @@ export interface LoginResult {
   tempToken?: string
 }
 
-// SessionResponse from API docs
-// POST /auth/pusat/login (super_admin)
-// POST /auth/internal/login (admin_sekolah, tenaga_pendidik)
-interface LoginResponse {
-  token?: string
-  access_token?: string
-  refresh_token: string
-  expires_in: number
-  user: User
-}
-
-// Force password update response (HTTP 202)
-interface ForceUpdateResponse {
-  message: string
-  temp_token: string
-  redirect_to: string
-}
-
-// Auth storage keys
-const STORAGE_KEYS = {
-  TOKEN: 'auth_token',
-  REFRESH_TOKEN: 'refresh_token',
-  EXPIRES_IN: 'expires_in',
-  USER: 'user'
-} as const
-
-// ============================================
-// Storage Helpers
-// ============================================
-
-/**
- * Safely parse JSON from storage
- * Returns null if parsing fails (corrupted data)
- */
-const safeJsonParse = <T>(jsonString: string | null): T | null => {
-  if (!jsonString) return null
-  try {
-    return JSON.parse(jsonString) as T
-  } catch {
-    console.warn('[useAuth] Failed to parse stored data, clearing corrupted storage')
-    return null
-  }
-}
-
-/**
- * Get item from localStorage or sessionStorage
- */
-const getStorageItem = (key: string): string | null => {
-  return localStorage.getItem(key) || sessionStorage.getItem(key)
-}
-
-/**
- * Get storage based on rememberMe preference
- */
-const getStorage = (rememberMe: boolean): Storage => {
-  return rememberMe ? localStorage : sessionStorage
-}
+/** Same text the UI always showed: the backend message, else the underlying error message */
+const messageOf = (error: ApiError) => error.serverMessage || error.detail || 'Terjadi kesalahan'
 
 // ============================================
 // Composable
 // ============================================
 
 export const useAuth = () => {
-  // Config & State
-  const config = useRuntimeConfig()
+  // State
+  const api = useApi()
+  const session = useSession()
   const isLoading = ref(false)
   const errors = ref<ValidationErrors>({})
 
@@ -114,34 +60,6 @@ export const useAuth = () => {
   })
 
   // ============================================
-  // Endpoint Mapping
-  // ============================================
-  const getEndpoint = (role: UserRole): string => {
-    switch (role) {
-      case 'super_admin':
-        return '/auth/pusat/login'
-      case 'admin_sekolah':
-      case 'tenaga_pendidik':
-      default:
-        return '/auth/internal/login'
-    }
-  }
-
-  // Dashboard path mapping by role
-  const getDashboardPath = (role: UserRole): string => {
-    switch (role) {
-      case 'super_admin':
-        return '/super-admin/dashboard'
-      case 'admin_sekolah':
-        return '/admin-sekolah/dashboard'
-      case 'tenaga_pendidik':
-        return '/guru/dashboard'
-      default:
-        return '/auth/login'
-    }
-  }
-
-  // ============================================
   // Computed
   // ============================================
 
@@ -149,13 +67,7 @@ export const useAuth = () => {
     return form.identifier.trim().length > 0 && form.password.length > 0
   })
 
-  const isAuthenticated = computed(() => {
-    if (import.meta.client) {
-      const token = getStorageItem(STORAGE_KEYS.TOKEN)
-      return !!token
-    }
-    return false
-  })
+  const isAuthenticated = session.isAuthenticated
 
   // ============================================
   // Actions
@@ -185,19 +97,15 @@ export const useAuth = () => {
 
     // Validate identifier
     if (!form.identifier.trim()) {
-      const label = selectedRole.value === 'tenaga_pendidik' ? 'NIP/Email' : 'Email'
+      const label = selectedRole.value === 'tenaga_pendidik' ? 'NIP/NUPTK' : 'Email'
       errors.value.identifier = `${label} wajib diisi`
       return false
     }
 
-    // Role-specific validation for guru/tenaga_pendidik (accepts NIP or email)
+    // Guru/tenaga_pendidik: NIP (18 digit) or NUPTK (16 digit) - PRD 5.6
     if (selectedRole.value === 'tenaga_pendidik') {
-      const identifier = form.identifier.trim()
-      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)
-      const isNip = /^\d{8,18}$/.test(identifier) // NIP 8-18 digit
-
-      if (!isEmail && !isNip) {
-        errors.value.identifier = 'Masukkan NIP (8-18 digit) atau email yang valid'
+      if (!/^(\d{18}|\d{16})$/.test(form.identifier.trim())) {
+        errors.value.identifier = 'Masukkan NIP (18 digit) atau NUPTK (16 digit) yang valid'
         return false
       }
     } else {
@@ -228,71 +136,58 @@ export const useAuth = () => {
     isLoading.value = true
 
     try {
-      const endpoint = `${config.public.apiBaseUrl}${getEndpoint(selectedRole.value)}`
-
-      // Build request body based on role
-      // Super Admin: /auth/pusat/login uses 'email'
+      // Super Admin: /auth/central/login uses 'email'
       // Admin Sekolah & Tenaga Pendidik: /auth/internal/login uses 'identifier'
-      const requestBody: Record<string, string | boolean> = {
-        password: form.password,
-        remember_me: form.rememberMe
-      }
+      const outcome = selectedRole.value === 'super_admin'
+        ? {
+            kind: 'session' as const,
+            session: await api.auth.loginCentral({
+              email: form.identifier,
+              password: form.password,
+              remember_me: form.rememberMe
+            })
+          }
+        : await api.auth.loginInternal({
+            identifier: form.identifier,
+            password: form.password,
+            remember_me: form.rememberMe
+          } satisfies LoginInternalBody)
 
-      if (selectedRole.value === 'super_admin') {
-        requestBody.email = form.identifier
-      } else {
-        requestBody.identifier = form.identifier
-      }
-
-      const response = await $fetch<LoginResponse | ForceUpdateResponse>(endpoint, {
-        method: 'POST',
-        body: requestBody
-      })
-
-      // Check if response is force password update (HTTP 202)
-      if ('temp_token' in response) {
+      // HTTP 202: the user must set a new password. This is not a login: nothing is stored,
+      // and the temporary token is only handed to the update-password page.
+      if (outcome.kind === 'force_password_update') {
+        await navigateTo({ path: '/auth/update-password', query: { token: outcome.tempToken } })
         return {
           success: false,
           forcePasswordUpdate: true,
-          tempToken: response.temp_token,
-          error: response.message
+          tempToken: outcome.tempToken,
+          error: 'Anda harus mengganti kata sandi terlebih dahulu'
         }
       }
 
-      // Normal login success
-      const loginResponse = response as LoginResponse
-
-      // Get token - handle both 'token' and 'access_token' response formats
-      const authToken = loginResponse.token || loginResponse.access_token
-      if (!authToken) {
+      const stored = session.apply(outcome.session, { persistence: form.rememberMe ? 'local' : 'session' })
+      if (!stored) {
         errors.value.identifier = 'Token tidak ditemukan dalam response'
         return { success: false, error: 'Token tidak ditemukan' }
       }
 
-      // Store auth data using storage helper
-      const storage = getStorage(form.rememberMe)
-      storage.setItem(STORAGE_KEYS.TOKEN, authToken)
-      storage.setItem(STORAGE_KEYS.REFRESH_TOKEN, loginResponse.refresh_token)
-      storage.setItem(STORAGE_KEYS.EXPIRES_IN, String(loginResponse.expires_in))
-      storage.setItem(STORAGE_KEYS.USER, JSON.stringify(loginResponse.user))
-
       // Navigate to role-specific dashboard
-      const dashboardPath = getDashboardPath(loginResponse.user.role)
-      await navigateTo(dashboardPath)
+      await navigateTo(resolvePostLoginPath(outcome.session.user.role))
 
       return { success: true }
-    } catch (error: any) {
-      if (error.statusCode === 401) {
+    } catch (e) {
+      const error = normalizeError(e)
+      if (error.status === 401) {
         errors.value.password = 'Email atau kata sandi tidak sesuai'
         return { success: false, error: 'Email atau kata sandi tidak sesuai' }
       }
 
-      if (error.statusCode === 403) {
+      if (error.status === 403) {
         errors.value.identifier = 'Akun tidak memiliki akses'
         return { success: false, error: 'Akun tidak memiliki akses' }
       }
 
-      const message = error.data?.message || error.message || 'Terjadi kesalahan'
+      const message = messageOf(error)
       errors.value.identifier = message
       return { success: false, error: message }
     } finally {
@@ -316,34 +211,23 @@ export const useAuth = () => {
     isLoading.value = true
 
     try {
-      const response = await $fetch<LoginResponse>(`${config.public.apiBaseUrl}/auth/internal/update-password`, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${tempToken}`
-        },
-        body: {
-          old_password: oldPassword,
-          new_password: newPassword,
-          confirm_password: confirmPassword
-        }
+      // Authenticated with the TEMPORARY token only; the result is a normal session.
+      const response = await api.auth.updatePassword(tempToken, {
+        old_password: oldPassword,
+        new_password: newPassword,
+        confirm_password: confirmPassword
       })
 
-      // Store new tokens
-      const newToken = response.token || response.access_token
-      const storage = getStorage(false) // Use sessionStorage for security
-      storage.setItem(STORAGE_KEYS.TOKEN, newToken)
-      storage.setItem(STORAGE_KEYS.REFRESH_TOKEN, response.refresh_token)
-      storage.setItem(STORAGE_KEYS.EXPIRES_IN, String(response.expires_in))
-      storage.setItem(STORAGE_KEYS.USER, JSON.stringify(response.user))
+      // Use sessionStorage for security
+      if (!session.apply(response, { persistence: 'session' })) {
+        return { success: false, error: 'Token tidak ditemukan' }
+      }
 
-      // Navigate to role-specific dashboard
-      const dashboardPath = getDashboardPath(response.user.role)
-      await navigateTo(dashboardPath)
+      await navigateTo(resolvePostLoginPath(response.user.role))
 
       return { success: true }
-    } catch (error: any) {
-      const message = error.data?.message || error.message || 'Terjadi kesalahan'
-      return { success: false, error: message }
+    } catch (e) {
+      return { success: false, error: messageOf(normalizeError(e)) }
     } finally {
       isLoading.value = false
     }
@@ -351,29 +235,15 @@ export const useAuth = () => {
 
   /** Logout and clear auth data */
   const logout = () => {
-    // Clear localStorage
-    Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key))
-    // Clear sessionStorage
-    Object.values(STORAGE_KEYS).forEach(key => sessionStorage.removeItem(key))
+    void session.logout()
     navigateTo('/auth/login')
   }
 
-  /** Get current user from storage */
-  const getUser = (): User | null => {
-    if (import.meta.client) {
-      const userStr = getStorageItem(STORAGE_KEYS.USER)
-      return safeJsonParse<User>(userStr)
-    }
-    return null
-  }
+  /** Get current user from the session */
+  const getUser = (): User | null => session.user.value
 
   /** Get auth token */
-  const getToken = (): string | null => {
-    if (import.meta.client) {
-      return getStorageItem(STORAGE_KEYS.TOKEN)
-    }
-    return null
-  }
+  const getToken = (): string | null => session.getAccessToken()
 
   return {
     // State

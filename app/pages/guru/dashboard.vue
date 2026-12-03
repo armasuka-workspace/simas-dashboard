@@ -3,10 +3,6 @@
  * Guru (Tenaga Pendidik) Dashboard Page
  * Placeholder for testing - only displays title
  */
-definePageMeta({
-  middleware: ['auth']
-})
-
 const { logout, getUser } = useAuth()
 const user = getUser()
 </script>

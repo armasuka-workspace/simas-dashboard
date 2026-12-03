@@ -3,13 +3,7 @@
  * Home Page
  * Redirects authenticated users to dashboard, others to login
  */
-definePageMeta({
-  middleware: ['auth']
-})
-
-const { isAuthenticated } = useAuth()
-
-// Redirect logic handled by middleware
+// Redirect logic is handled by the global route guard (middleware/route-guard.global.ts)
 // This page serves as an initial route that redirects
 </script>
 
