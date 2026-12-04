@@ -42,8 +42,12 @@ FROM node:22-alpine AS runner
 LABEL maintainer="SIMAS Team"
 LABEL description="SIMAS Frontend Application"
 
-# dumb-init: proper signal handling, curl: healthcheck
-RUN apk add --no-cache dumb-init curl
+# apk upgrade: patched OS packages. dumb-init: signal handling. curl: healthcheck.
+# npm and yarn are removed: the server only runs `node`, and scanners flag their bundled packages.
+RUN apk upgrade --no-cache && \
+    apk add --no-cache dumb-init curl && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+           /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 # Non-root user
 RUN addgroup --system --gid 1001 nodejs && \
