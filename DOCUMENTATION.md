@@ -217,6 +217,14 @@ Sengaja dibiarkan sebagai warning pada Fase 0 (tanpa refactor halaman/komponen).
 
 ## 6. Catatan Perubahan
 
+### 2026-12-04 — Dockerfile: temuan scan kerentanan image
+- **Pemicu:** scan image (commit `f1b8da1`) melaporkan 73 temuan: 45 pada paket npm dan 28 pada paket Alpine.
+- **Asal:** temuan npm berasal dari npm 10.9.9 bawaan `node:22-alpine` (versi 11 paket yang ditandai cocok persis), bukan dari dependensi aplikasi; `.output` tidak memuat satu pun. Sisanya dari paket dasar Alpine (`zlib`, `busybox`, `libssl3` / `libcrypto3`).
+- **Berubah:** stage `runner` di `Dockerfile` kini menjalankan `apk upgrade --no-cache` dan menghapus npm serta yarn (server hanya menjalankan `node .output/server/index.mjs`). Kode aplikasi, `package.json`, dan `bun.lock` tidak berubah.
+- **Penilaian (analisis, bukan uji):** tidak ada temuan yang terjangkau dari luar. CVE zlib ada di `contrib/infback9`, yang tidak ikut ter-compile ke `libz.so`. CVE busybox ada di skrip init paket `busybox-extras-openrc`, yang tidak terpasang. Kedua belas CVE OpenSSL membutuhkan QUIC, AES-GCM-SIV / AES-SIV, CMS, atau DANE. Paket npm hanya terpakai bila `npm` dijalankan di dalam container.
+- **Diverifikasi (uji statis, tanpa Docker):** layer `node:22-alpine` (Alpine 3.24.4, Node 22.23.5, dibuat 2026-11-11) diunduh dari registry dan diperiksa; versi paketnya sama dengan yang di-scan. Keenam path yang dihapus memang ada. 45/45 baris npm cocok dengan isi `/usr/local/lib/node_modules/npm` dan 0 tersisa setelah penghapusan. Indeks paket Alpine 3.24 memuat versi perbaikan untuk 28/28 baris OS. Binary `node` hanya memuat `libstdc++`, `libgcc_s`, dan musl (bukan `libz` / `libssl` sistem), dan `libz.so.1.3.2` tidak memuat `inflateBack9`. Server hasil build berjalan tanpa npm di `PATH` (`/health` 200, `/auth/login` 200, route tidak dikenal 404).
+- **Belum diverifikasi:** `docker build` dan scan ulang yang sebenarnya (tidak ada Docker di mesin dev). Layer `apk upgrade` ikut ter-cache, jadi build tanpa cache bila ingin mengambil patch OS berikutnya.
+
 ### 2026-12-01 — Audit kesiapan pengembangan
 - Menambahkan bagian 5 (temuan kritis / penting / opsional, rencana pengujian, urutan yang disarankan). Tidak ada kode yang diubah.
 
