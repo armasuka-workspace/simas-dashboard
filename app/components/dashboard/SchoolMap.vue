@@ -12,6 +12,7 @@ import filterIcon from '~/assets/icons/map-filter.svg'
 import locationIcon from '~/assets/icons/map-location.svg'
 import schoolIcon from '~/assets/icons/stat-school.svg'
 import type { MapSchool } from '~/composables/useBeranda'
+import { SEARCH_MIN_LENGTH } from '~/composables/useSearchTerm'
 import { MAP_TILE_URL } from '~~/shared/map'
 
 interface Props {
@@ -38,6 +39,7 @@ const canvasEl = ref<HTMLElement | null>(null)
 const toolbarEl = ref<HTMLElement | null>(null)
 
 const query = ref('')
+const { term, tooShort, flush: flushSearch } = useSearchTerm(query)
 const searchOpen = ref(false)
 const filterOpen = ref(false)
 const provinceFilter = ref('')
@@ -59,7 +61,7 @@ const visibleSchools = computed(() =>
 )
 
 const searchResults = computed(() => {
-  const q = query.value.trim().toLowerCase()
+  const q = term.value.toLowerCase()
   if (!q) return []
   return visibleSchools.value
     .filter(s => `${s.name} ${s.area} ${nameOf(s.provinceCode) ?? ''}`.toLowerCase().includes(q))
@@ -244,6 +246,7 @@ const pick = (school: MapSchool) => {
 }
 
 const submitSearch = () => {
+  flushSearch()
   const first = searchResults.value[0]
   if (first) pick(first)
 }
@@ -386,8 +389,9 @@ onBeforeUnmount(() => {
             @focus="searchOpen = true"
             @input="searchOpen = true"
           />
-          <div v-if="searchOpen && query.trim()" class="search__panel">
-            <ul v-if="searchResults.length > 0" class="search__list">
+          <div v-if="searchOpen && (term || tooShort)" class="search__panel">
+            <p v-if="tooShort" class="search__empty">Ketik minimal {{ SEARCH_MIN_LENGTH }} huruf nama sekolah.</p>
+            <ul v-else-if="searchResults.length > 0" class="search__list">
               <li v-for="school in searchResults" :key="school.id">
                 <button type="button" class="search__item" @click="pick(school)">
                   <span class="search__item-name">{{ school.name }}</span>
@@ -398,7 +402,7 @@ onBeforeUnmount(() => {
             <p v-else class="search__empty">Sekolah tidak ditemukan.</p>
           </div>
           <p class="sr-only" role="status">
-            {{ searchOpen && query.trim() ? (searchResults.length > 0 ? `${searchResults.length} sekolah ditemukan` : 'Sekolah tidak ditemukan') : '' }}
+            {{ searchOpen && term ? (searchResults.length > 0 ? `${searchResults.length} sekolah ditemukan` : 'Sekolah tidak ditemukan') : '' }}
           </p>
         </form>
 
