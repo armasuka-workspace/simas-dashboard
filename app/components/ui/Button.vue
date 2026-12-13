@@ -143,8 +143,8 @@ const handleClick = (event: MouseEvent) => {
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  background: var(--color-border-gray) !important;
-  color: var(--color-text-light) !important;
+  background: var(--color-border-gray);
+  color: var(--color-text-light);
 }
 
 .btn--filled {

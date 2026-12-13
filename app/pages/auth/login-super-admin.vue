@@ -132,7 +132,7 @@ const handleSubmit = async () => {
                   class="password-input"
                   autocomplete="current-password"
                 />
-                <button type="button" class="toggle-btn" @click="togglePassword" aria-label="Toggle password visibility">
+                <button type="button" class="toggle-btn" aria-label="Toggle password visibility" @click="togglePassword">
                   <img :src="showPassword ? IconEyeOff : IconEye" alt="" class="toggle-icon" />
                 </button>
               </div>
@@ -225,7 +225,7 @@ const handleSubmit = async () => {
                 class="input"
                 autocomplete="current-password"
               />
-              <button type="button" class="toggle-btn" @click="togglePassword" aria-label="Toggle password visibility">
+              <button type="button" class="toggle-btn" aria-label="Toggle password visibility" @click="togglePassword">
                 <img :src="showPassword ? IconEyeOff : IconEye" alt="" class="toggle-icon" />
               </button>
             </div>
@@ -314,9 +314,9 @@ const handleSubmit = async () => {
     min-height: 100dvh;
   }
 
-  .panel-left,
-  .panel-right {
-    display: none !important;
+  .login-wrapper .panel-left,
+  .login-wrapper .panel-right {
+    display: none;
   }
 }
 

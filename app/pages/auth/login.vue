@@ -205,7 +205,7 @@ const handleSubmit = async () => {
                   class="password-input"
                   autocomplete="current-password"
                 />
-                <button type="button" class="toggle-btn" @click="togglePassword" aria-label="Toggle password visibility">
+                <button type="button" class="toggle-btn" aria-label="Toggle password visibility" @click="togglePassword">
                   <img :src="showPassword ? IconEyeOff : IconEye" alt="" class="toggle-icon" />
                 </button>
               </div>
@@ -298,7 +298,7 @@ const handleSubmit = async () => {
                 class="input"
                 autocomplete="current-password"
               />
-              <button type="button" class="toggle-btn" @click="togglePassword" aria-label="Toggle password visibility">
+              <button type="button" class="toggle-btn" aria-label="Toggle password visibility" @click="togglePassword">
                 <img :src="showPassword ? IconEyeOff : IconEye" alt="" class="toggle-icon" />
               </button>
             </div>
@@ -388,9 +388,9 @@ const handleSubmit = async () => {
     min-height: 100dvh;
   }
 
-  .panel-left,
-  .panel-right {
-    display: none !important;
+  .login-wrapper .panel-left,
+  .login-wrapper .panel-right {
+    display: none;
   }
 }
 
@@ -1141,7 +1141,7 @@ const handleSubmit = async () => {
   }
 
   .mobile-layout {
-    display: none !important;
+    display: none;
   }
 
   .panel-left {
@@ -1167,7 +1167,7 @@ const handleSubmit = async () => {
 /* iPhone Duo - When folded (portrait segments) */
 @media (vertical-viewport-segments: 2) {
   .mobile-layout {
-    display: flex !important;
+    display: flex;
   }
 
   .mobile-bg {
@@ -1237,9 +1237,9 @@ const handleSubmit = async () => {
     padding: 0 14px;
   }
 
-  .panel-left,
-  .panel-right {
-    display: none !important;
+  .login-wrapper .panel-left,
+  .login-wrapper .panel-right {
+    display: none;
   }
 }
 
@@ -1250,7 +1250,7 @@ const handleSubmit = async () => {
 
 @media (min-width: 768px) and (max-width: 1024px) and (hover: hover) {
   .mobile-layout {
-    display: none !important;
+    display: none;
   }
 
   .panel-left {
