@@ -13,6 +13,11 @@
 dist
 
 # =============================================
+# Brainstorm companion scratch files
+# =============================================
+.superpowers
+
+# =============================================
 # Dependencies
 # =============================================
 node_modules
@@ -63,6 +68,9 @@ AGENTS.md
 # AI Tools
 # =============================================
 .kilo/
+.agents/
+skills-lock.json
+docs/superpowers/
 
 # =============================================
 # Test Coverage
@@ -95,3 +103,7 @@ bun.lock.pre-*
 # Local tooling binaries (do not commit)
 # =============================================
 cloudflared.exe
+
+# Dokumen internal (kontrak API backend, PRD): lokal saja, jangan di-push
+docs/api/
+docs/prd/
