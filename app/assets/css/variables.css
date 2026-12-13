@@ -29,19 +29,40 @@
   --color-error: #d64545;
   --color-success: #049787;
 
+  /* Colors - Dashboard */
+  --color-primary-soft: #e5fff9;
+  --color-accent: #f9bf2c;
+  --color-muted: #a1a1aa;
+  --color-chart-line: #5966f2;
+  --color-border-card: #ebebec;
+  --color-grid: #efeff0;
+  --color-error-soft: #fcecec;
+  --color-success-text: #2b7744;
+  --color-warning-bg: #fef9c3;
+  --color-warning-text: #92400e;
+  --color-tablist-bg: rgba(241, 245, 249, 0.9);
+  --color-tablist-border: rgba(226, 232, 240, 0.6);
+  --color-glass: rgba(255, 255, 255, 0.4);
+
   /* Colors - Toast */
   --color-success-bg: #e6f7f5;
   --color-error-bg: #fef2f2;
   --color-primary-light-bg: #e6f7f5;
 
   /* Colors - Overlay */
+  --color-overlay: rgba(8, 32, 29, 0.4);
   --color-overlay-blue: rgba(96, 165, 250, 0.2);
   --color-overlay-green: rgba(52, 211, 153, 0.15);
 
+  /* Teal surfaces behind small white text: --color-primary is only ~3.6:1 with white, these are >= 5:1 (WCAG AA) */
+  --color-primary-strong: #037a6b;
+  --color-primary-deep: #025f54;
+
   /* Typography */
-  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
 
   /* Font Sizes */
+  --text-2xs: 0.625rem;  /* 10px: tiny chips only (map labels, token badge) */
   --text-xs: 0.75rem;    /* 12px */
   --text-sm: 0.875rem;   /* 14px */
   --text-base: 1rem;      /* 16px */
@@ -87,6 +108,103 @@
   --shadow-field: 0px 2px 2px rgba(0, 0, 0, 0.04), 0px 1px 1px rgba(0, 0, 0, 0.06), 0px 0px 0.5px rgba(0, 0, 0, 0.06);
   --shadow-button: 0px 1px 1px rgba(0, 0, 0, 0.05);
   --shadow-toast: 0px 10px 25px -5px rgba(0, 0, 0, 0.1), 0px 0px 0px 1px rgba(0, 0, 0, 0.05);
+  --shadow-sidebar: 0px 2px 4px rgba(0, 0, 0, 0.06), 0px -6px 6px rgba(0, 0, 0, 0.03), 0px 14px 14px rgba(0, 0, 0, 0.08);
+  --shadow-header: 11px 4px 10px rgba(0, 107, 78, 0.08);
+  --shadow-floating: 0px 4px 6px rgba(15, 45, 46, 0.08);
+  --shadow-tooltip: 0px 8px 12px rgba(15, 45, 46, 0.12);
+  --shadow-control: 0px 2px 6px rgba(0, 0, 0, 0.1);
+  --shadow-tab: 0px 1px 1px rgba(0, 0, 0, 0.05);
+  --shadow-tile: 0px 4px 16px rgba(0, 0, 0, 0.03);
+  --shadow-panel: 0px 1px 2px rgba(15, 45, 46, 0.04), 0px 12px 28px -12px rgba(15, 45, 46, 0.12);
+  --shadow-float: 0px 1px 2px rgba(15, 45, 46, 0.06), 0px 18px 44px -14px rgba(15, 45, 46, 0.28);
+  --shadow-inset: inset 0px 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-toggle: 0px 2px 4px rgba(0, 0, 0, 0.06);
+  --shadow-raised: 0px 4px 6px -1px rgba(0, 0, 0, 0.1), 0px 2px 4px -2px rgba(0, 0, 0, 0.1);
+
+  /* Glass panels floating over the map */
+  --color-glass-panel: rgba(255, 255, 255, 0.76);
+  --color-glass-border: rgba(255, 255, 255, 0.9);
+  --blur-glass: blur(18px) saturate(1.4);
+  --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+
+  /* Dashboard shell */
+  --sidebar-width: 253px;
+  --sidebar-width-collapsed: 72px;
+  --header-height: 62px;
+
+  /* Dashboard per-theme extras (light values; .theme-dark remaps them) */
+  --map-tile-filter: none;
+  --accent-surface: linear-gradient(155deg, var(--color-primary-strong) 0%, var(--color-primary-deep) 100%);
+  --accent-surface-text: var(--color-text-white);
+  --accent-surface-border: transparent;
+  --band-icon-filter: brightness(0) invert(1);
+  --nav-active-bg: var(--accent-surface);
+  --nav-active-border: var(--accent-surface-border);
+  --nav-active-text: var(--accent-surface-text);
+  --nav-active-tile-bg: color-mix(in srgb, currentColor 16%, transparent);
+  --nav-active-tile-text: inherit;
+}
+
+/* =============================================
+   Dark theme (Super Admin area, see useTheme)
+   Same tokens, remapped. Teal is brightened so it reads on a dark surface.
+   ============================================= */
+
+.theme-dark {
+  color-scheme: dark;
+
+  --color-bg: #060b0a;
+  --color-bg-card: #121c1a;
+  --color-heading: #eef6f4;
+  --color-text: #9fb3af;
+  --color-muted: #70847f;
+  --color-primary: #1fc7b0;
+  --color-primary-dark: #7ae8d8;
+  --color-primary-soft: rgba(31, 199, 176, 0.14);
+  --color-primary-light: rgba(31, 199, 176, 0.08);
+  --color-text-white: #031512;
+  --color-text-light: #70847f;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-gray: rgba(255, 255, 255, 0.1);
+  --color-error: #ff6b6b;
+  --color-error-bg: rgba(255, 107, 107, 0.12);
+  --color-chart-line: #8e9bff;
+  --color-border-card: rgba(255, 255, 255, 0.08);
+  --color-border-field: rgba(255, 255, 255, 0.16);
+  --color-grid: rgba(255, 255, 255, 0.06);
+  --color-error-soft: rgba(255, 107, 107, 0.12);
+  --color-success-text: #5ad39a;
+  --color-warning-bg: rgba(249, 191, 44, 0.14);
+  --color-warning-text: #f9bf2c;
+  --color-tablist-bg: rgba(255, 255, 255, 0.05);
+  --color-tablist-border: rgba(255, 255, 255, 0.08);
+  --color-tab-active: rgba(31, 199, 176, 0.16);
+  --color-nav-hover: rgba(255, 255, 255, 0.06);
+  --color-glass: rgba(6, 11, 10, 0.6);
+  --color-glass-panel: rgba(13, 21, 20, 0.78);
+  --color-glass-border: rgba(255, 255, 255, 0.09);
+  --color-overlay: rgba(0, 0, 0, 0.55);
+  --shadow-panel: 0px 1px 0px rgba(255, 255, 255, 0.04) inset, 0px 20px 50px -22px rgba(0, 0, 0, 0.7);
+  --shadow-float: 0px 1px 0px rgba(255, 255, 255, 0.05) inset, 0px 24px 56px -20px rgba(0, 0, 0, 0.75);
+  --shadow-floating: 0px 6px 18px rgba(0, 0, 0, 0.45);
+  --shadow-tooltip: 0px 12px 30px rgba(0, 0, 0, 0.55);
+  --shadow-sidebar: none;
+  --shadow-tile: none;
+  --shadow-tab: 0px 1px 2px rgba(0, 0, 0, 0.4);
+
+  /* Map: dark tiles from the same OSM source, light icons */
+  --map-tile-filter: invert(1) hue-rotate(180deg) brightness(0.8) contrast(0.95) saturate(0.6);
+  --icon-filter: brightness(0) invert(0.78);
+  --icon-surface-filter: invert(1) hue-rotate(180deg);
+  --accent-surface: linear-gradient(155deg, var(--color-primary-soft) 0%, transparent 75%), var(--color-bg-card);
+  --accent-surface-text: var(--color-heading);
+  --accent-surface-border: var(--color-border-card);
+  --band-icon-filter: none;
+  --nav-active-bg: linear-gradient(155deg, rgba(31, 199, 176, 0.22) 0%, rgba(31, 199, 176, 0.08) 100%), var(--color-bg-card);
+  --nav-active-border: rgba(31, 199, 176, 0.5);
+  --nav-active-text: var(--color-heading);
+  --nav-active-tile-bg: var(--color-primary);
+  --nav-active-tile-text: var(--color-text-white);
 }
 
 /* =============================================
@@ -107,6 +225,14 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
+}
+
+/* Buttons, inputs, selects and textareas ignore the page font unless told to inherit it */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 body {
