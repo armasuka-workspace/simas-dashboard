@@ -8,6 +8,7 @@ import { createAdminService } from '~/api/services/admin.service'
 import { createAuthService } from '~/api/services/auth.service'
 import { createInvitationService } from '~/api/services/invitation.service'
 import { createRegionService } from '~/api/services/region.service'
+import { createWilayahService } from '~/api/services/wilayah.service'
 
 export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig()
@@ -31,6 +32,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         auth: createAuthService(client),
         invitation: createInvitationService(client),
         region: createRegionService(client),
+        wilayah: createWilayahService(),
         admin: createAdminService(client)
       }
     }
