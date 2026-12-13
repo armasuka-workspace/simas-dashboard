@@ -11,6 +11,9 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
+  label: undefined,
+  placeholder: undefined,
+  error: undefined,
   required: false
 })
 
@@ -66,8 +69,8 @@ const toggleVisibility = () => {
       <button
         type="button"
         class="toggle-btn"
-        @click="toggleVisibility"
         tabindex="-1"
+        @click="toggleVisibility"
       >
         <img
           src="~/assets/icons/eye.svg"

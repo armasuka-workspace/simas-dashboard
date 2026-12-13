@@ -43,7 +43,7 @@ onMounted(() => {
         <path :d="iconPaths[type]" />
       </svg>
       <p class="toast-message">{{ message }}</p>
-      <button class="toast-close" @click="emit('close')" aria-label="Close">
+      <button class="toast-close" aria-label="Close" @click="emit('close')">
         <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 18L18 6M6 6l12 12" />
         </svg>

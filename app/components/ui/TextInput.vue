@@ -13,7 +13,10 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
+  label: undefined,
+  placeholder: undefined,
   type: 'text',
+  error: undefined,
   required: false,
   disabled: false
 })
