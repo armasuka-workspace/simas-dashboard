@@ -274,9 +274,11 @@ const onSearchArrow = (event: KeyboardEvent) => {
 
 // The filter panel takes focus when it opens; Escape gives it back to the filter button
 const filterBtnEl = ref<HTMLButtonElement | null>(null)
-const provinceSelectEl = ref<HTMLSelectElement | null>(null)
+const provinceListEl = ref<HTMLElement | null>(null)
 watch(filterOpen, (open) => {
-  if (open) provinceSelectEl.value?.focus()
+  const checked = open ? provinceListEl.value?.querySelector<HTMLInputElement>('input:checked') : null
+  checked?.focus()
+  checked?.scrollIntoView({ block: 'nearest' })
 }, { flush: 'post' })
 
 const closeOverlays = () => {
@@ -420,19 +422,20 @@ onBeforeUnmount(() => {
         </button>
 
         <div v-if="filterOpen" id="map-filter-panel" class="filter-panel">
-          <label class="filter-panel__label" for="map-province">Provinsi</label>
-          <select
-            id="map-province"
-            ref="provinceSelectEl"
-            v-model="provinceFilter"
-            class="filter-panel__select"
-            :disabled="provinceStatus !== 'ready'"
-          >
-            <option value="">Semua provinsi</option>
-            <option v-for="province in provinces" :key="province.code" :value="province.code">
-              {{ provinceLabel(province.code, province.name) }}
-            </option>
-          </select>
+          <!-- Radio list, not a <select>: the browser draws a select's popup outside the page, so it spilled past the map -->
+          <fieldset class="filter-panel__group" :disabled="provinceStatus !== 'ready'">
+            <legend class="filter-panel__label">Provinsi</legend>
+            <div ref="provinceListEl" class="filter-panel__list">
+              <label class="filter-panel__option">
+                <input v-model="provinceFilter" class="filter-panel__radio" type="radio" name="map-province" value="" />
+                Semua provinsi
+              </label>
+              <label v-for="province in provinces" :key="province.code" class="filter-panel__option">
+                <input v-model="provinceFilter" class="filter-panel__radio" type="radio" name="map-province" :value="province.code" />
+                {{ provinceLabel(province.code, province.name) }}
+              </label>
+            </div>
+          </fieldset>
           <p v-if="provinceStatus === 'loading'" class="filter-panel__note" role="status">Memuat daftar provinsi…</p>
           <p v-else-if="provinceStatus === 'error'" class="filter-panel__note filter-panel__note--error" role="alert">
             Daftar provinsi gagal dimuat.
@@ -721,20 +724,61 @@ onBeforeUnmount(() => {
   color: var(--color-heading);
 }
 
-.filter-panel__select {
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border-field);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-card);
-  font-family: var(--font-family);
-  font-size: var(--text-xs);
-  color: var(--color-heading);
+.filter-panel__group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
 }
 
-.filter-panel__select:focus-visible {
+.filter-panel__group .filter-panel__label {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+/* Fits inside the shortest map (480px) under the toolbar, so the list never spills out of the card */
+.filter-panel__list {
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius-md);
+}
+
+.filter-panel__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-heading);
+  cursor: pointer;
+}
+
+.filter-panel__option:hover {
+  background: var(--color-bg);
+}
+
+.filter-panel__option:has(:checked) {
+  background: var(--color-primary-soft);
+  font-weight: var(--font-semibold);
+  color: var(--color-primary);
+}
+
+.filter-panel__group:disabled .filter-panel__option {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.filter-panel__radio {
+  flex: none;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.filter-panel__radio:focus-visible {
   outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .filter-panel__note {
