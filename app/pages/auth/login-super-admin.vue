@@ -84,9 +84,6 @@ const handleSubmit = async () => {
           <div class="brand-logo-container">
             <img src="~/assets/images/Logo.png" alt="SIMAS" class="brand-logo" />
           </div>
-          <div class="brand-badge">
-            <span>Tahun Ajaran 2026/2027</span>
-          </div>
           <h1 class="brand-heading">
             Kelola Aktivitas Akademik<br />
             dengan Mudah &amp; Cepat
@@ -180,7 +177,6 @@ const handleSubmit = async () => {
         </div>
 
         <div class="hero">
-          <span class="badge">Tahun Ajaran 2026/2027</span>
           <h1 class="hero-heading">
             Kelola Aktivitas Akademik<br />
             dengan Mudah &amp; Cepat
@@ -399,19 +395,6 @@ const handleSubmit = async () => {
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-.brand-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 13px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #f3f7f8;
-  flex-shrink: 0;
 }
 
 .brand-heading {
@@ -678,19 +661,6 @@ const handleSubmit = async () => {
   gap: var(--space-6);
 }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: var(--radius-full);
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
-  align-self: flex-start;
-}
-
 .hero-heading {
   font-size: 42px;
   font-weight: 700;
@@ -849,11 +819,6 @@ const handleSubmit = async () => {
     line-height: 1.4;
   }
 
-  .brand-badge {
-    padding: 4px 8px;
-    font-size: 9px;
-  }
-
   .form-card {
     margin-top: var(--space-4);
     padding: var(--space-3) var(--space-4);
@@ -969,11 +934,6 @@ const handleSubmit = async () => {
     max-width: 520px;
   }
 
-  .brand-badge {
-    padding: 8px 16px;
-    font-size: 13px;
-  }
-
   .panel-right {
     width: 50%;
     padding: var(--space-10);
@@ -1049,11 +1009,6 @@ const handleSubmit = async () => {
   .brand-description {
     font-size: 11px;
     line-height: 14px;
-  }
-
-  .brand-badge {
-    padding: 3px 8px;
-    font-size: 9px;
   }
 
   .brand-logo-container {
