@@ -8,6 +8,7 @@ import { createAdminService } from '~/api/services/admin.service'
 import { createAuthService } from '~/api/services/auth.service'
 import { createInvitationService } from '~/api/services/invitation.service'
 import { createRegionService } from '~/api/services/region.service'
+import { createSchoolService } from '~/api/services/school.service'
 import { createWilayahService } from '~/api/services/wilayah.service'
 
 export default defineNuxtPlugin((nuxtApp) => {
@@ -33,7 +34,8 @@ export default defineNuxtPlugin((nuxtApp) => {
         invitation: createInvitationService(client),
         region: createRegionService(client),
         wilayah: createWilayahService(),
-        admin: createAdminService(client)
+        admin: createAdminService(client),
+        school: createSchoolService(client)
       }
     }
   }

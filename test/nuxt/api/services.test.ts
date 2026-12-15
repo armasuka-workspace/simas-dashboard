@@ -5,6 +5,7 @@ import { createAdminService } from '~/api/services/admin.service'
 import { createAuthService } from '~/api/services/auth.service'
 import { createInvitationService } from '~/api/services/invitation.service'
 import { createRegionService } from '~/api/services/region.service'
+import { createSchoolService } from '~/api/services/school.service'
 
 /** Services run on the real client with a recording fake fetch: nothing here hits a backend. */
 const setup = (reply: { status?: number, data?: unknown } = { data: {} }) => {
@@ -14,7 +15,7 @@ const setup = (reply: { status?: number, data?: unknown } = { data: {} }) => {
     return { status: reply.status ?? 200, _data: reply.data }
   }
   const client = createApiClient({ baseURL: 'http://api.test', getAccessToken: () => 'access-1', fetchImpl })
-  return { calls, auth: createAuthService(client), invitation: createInvitationService(client), region: createRegionService(client), admin: createAdminService(client) }
+  return { calls, auth: createAuthService(client), invitation: createInvitationService(client), region: createRegionService(client), admin: createAdminService(client), school: createSchoolService(client) }
 }
 
 const session = { access_token: 'a', refresh_token: 'r', expires_in: 900, user: { id: '1', role: 'admin_sekolah' } }
@@ -150,6 +151,17 @@ describe('admin service', () => {
 
     expect(calls[0]!.url).toBe('http://api.test/api/v1/admin/schools/invitation')
     expect(calls[0]!.init.method).toBe('POST')
+    expect(calls[0]!.init.headers.Authorization).toBe('Bearer access-1')
+  })
+})
+
+describe('school service', () => {
+  it('#25 getMine: GET /api/v1/schools/me with the access token', async () => {
+    const { calls, school } = setup({ data: { id: 's-1', nama: 'SD Mardi Yuana', npsn: '12345678' } })
+    expect(await school.getMine()).toEqual({ id: 's-1', nama: 'SD Mardi Yuana', npsn: '12345678' })
+
+    expect(calls[0]!.url).toBe('http://api.test/api/v1/schools/me')
+    expect(calls[0]!.init.method).toBe('GET')
     expect(calls[0]!.init.headers.Authorization).toBe('Bearer access-1')
   })
 })
