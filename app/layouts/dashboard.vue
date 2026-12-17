@@ -1,25 +1,71 @@
 <script setup lang="ts">
 /**
- * Super Admin shell: sidebar + header around the page.
- * The page sets its header title with `definePageMeta({ layout: 'super-admin', title: '...' })`.
+ * Dashboard shell (Super Admin and Admin Sekolah): sidebar + header around the page.
+ * The page sets its header title with `definePageMeta({ layout: 'dashboard', title: '...' })`.
+ * The menu follows the area of the URL; only the Super Admin area has the light/dark switch.
  */
-import type { SidebarItem } from '~/components/dashboard/Sidebar.vue'
+import type { SidebarEntry } from '~/components/dashboard/Sidebar.vue'
 
-const NAV_ITEMS: readonly SidebarItem[] = [
-  { to: '/super-admin/dashboard', label: 'Beranda', icon: 'home' },
-  { to: '/super-admin/undangan', label: 'Buat Tautan', icon: 'person-plus' }
-]
+interface ShellArea {
+  brand: string
+  items: readonly SidebarEntry[]
+  /** Fallback when the session has no name */
+  userName: string
+  themed: boolean
+}
+
+const SUPER_ADMIN: ShellArea = {
+  brand: 'Admin SIMAS',
+  userName: 'Admin SIMAS',
+  themed: true,
+  // Figma "Sidebar-full-admin-simas". Menus marked `soon` have no page yet.
+  items: [
+    { to: '/super-admin/dashboard', label: 'Beranda', icon: 'home' },
+    {
+      label: 'Manajemen Sekolah',
+      icon: 'users',
+      children: [
+        { to: '/super-admin/undangan', label: 'Buat Tautan', icon: 'link' },
+        // Also active on one school's review (/super-admin/sekolah/<id>), opened from its tracking table
+        { to: '/super-admin/pendaftaran', label: 'Proses Pendaftaran', icon: 'square-chart-bar', activeFor: ['/super-admin/sekolah/'] }
+      ]
+    },
+    { to: '/super-admin/log-aktivitas', label: 'Log Aktivitas', icon: 'history', soon: true },
+    { to: '/super-admin/pengguna-aktif', label: 'Pengguna Aktif', icon: 'person-plus', soon: true },
+    { to: '/super-admin/akun', label: 'Akun', icon: 'user', soon: true }
+  ]
+}
+
+// Figma "Sidebar-full-admin-sekolah". Menus marked `soon` have no page yet.
+const ADMIN_SEKOLAH: ShellArea = {
+  brand: 'Admin Sekolah',
+  userName: 'Admin Sekolah',
+  themed: false,
+  items: [
+    { to: '/admin-sekolah/dashboard', label: 'Beranda', icon: 'home' },
+    { to: '/admin-sekolah/presensi', label: 'Presensi', icon: 'presensi', soon: true },
+    { to: '/admin-sekolah/pengguna', label: 'Manajemen Pengguna', icon: 'users', soon: true },
+    { to: '/admin-sekolah/akademik', label: 'Akademik', icon: 'file-text', soon: true },
+    { to: '/admin-sekolah/tugas', label: 'Tugas SIMAS', icon: 'files', soon: true },
+    { to: '/admin-sekolah/log-aktivitas', label: 'Log Aktivitas', icon: 'history', soon: true },
+    { to: '/admin-sekolah/akun', label: 'Akun', icon: 'user' }
+  ]
+}
 
 const route = useRoute()
 const { logout } = useAuth()
 const { user } = useSession()
 
+const area = computed(() => (route.path.startsWith('/admin-sekolah') ? ADMIN_SEKOLAH : SUPER_ADMIN))
+
 const collapsed = useState('simas:sidebar-collapsed', () => false)
 const mobileOpen = ref(false)
 
 const title = computed(() => String(route.meta.title ?? ''))
-const { isDark: dark, toggle: toggleTheme } = useTheme()
-const userName = computed(() => user.value?.name || 'Admin SIMAS')
+const theme = useTheme()
+const dark = computed(() => area.value.themed && theme.isDark.value)
+const toggleTheme = theme.toggle
+const userName = computed(() => user.value?.name || area.value.userName)
 
 // The drawer closes after navigating, on Escape, and when the viewport grows past the drawer breakpoint.
 watch(() => route.fullPath, () => { mobileOpen.value = false })
@@ -58,8 +104,8 @@ onBeforeUnmount(() => {
 <template>
   <div class="shell" :class="{ 'shell--collapsed': collapsed, 'theme-dark': dark }">
     <DashboardSidebar
-      brand="Admin SIMAS"
-      :items="NAV_ITEMS"
+      :brand="area.brand"
+      :items="area.items"
       :collapsed="collapsed"
       :mobile-open="mobileOpen"
       @on-toggle="collapsed = !collapsed"
@@ -72,6 +118,7 @@ onBeforeUnmount(() => {
         :title="title"
         :user-name="userName"
         :dark="dark"
+        :theme-toggle="area.themed"
         :menu-open="mobileOpen"
         @on-menu="mobileOpen = true"
         @on-toggle-theme="toggleTheme"
@@ -114,13 +161,12 @@ onBeforeUnmount(() => {
 }
 
 @media (min-width: 1024px) {
-  /* The sidebar floats with a 12px gap around it, so the body clears width + both gaps */
   .shell__body {
-    margin-left: calc(var(--sidebar-width) + var(--space-3));
+    margin-left: var(--sidebar-width);
   }
 
   .shell--collapsed .shell__body {
-    margin-left: calc(var(--sidebar-width-collapsed) + var(--space-3));
+    margin-left: var(--sidebar-width-collapsed);
   }
 
   .shell__backdrop {

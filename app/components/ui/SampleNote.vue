@@ -7,7 +7,7 @@
 
 <template>
   <p class="sample-note" role="note">
-    <strong>Data contoh</strong>: angka di bagian ini belum berasal dari server.
+    <strong>Data contoh</strong>: <slot>angka di bagian ini belum berasal dari server.</slot>
   </p>
 </template>
 

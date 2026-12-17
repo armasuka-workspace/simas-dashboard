@@ -1,13 +1,16 @@
 <script setup lang="ts">
 /**
  * StatCard - one KPI of the band at the top of the home page (Figma "Metric").
- * No icon: the label already says what it is. It has no surface of its own: the band (the page's list) provides the background and the dividers.
+ * It has no surface of its own: the page provides the background (the Super Admin band, or a card per KPI on the
+ * Admin Sekolah home). `icon` adds the tinted icon tile next to the label (Figma "Accent"); the band shows none.
  * The number counts up once when the page opens.
  */
 interface Props {
   label: string
   value: number
   unit: string
+  /** Imported SVG URL */
+  icon?: string
 }
 
 const props = defineProps<Props>()
@@ -17,7 +20,12 @@ const shown = useCountUp(() => props.value, { duration: 900 })
 
 <template>
   <article class="stat-card">
-    <p class="stat-card__label">{{ label }}</p>
+    <div class="stat-card__head">
+      <p class="stat-card__label">{{ label }}</p>
+      <span v-if="icon" class="stat-card__icon">
+        <img :src="icon" alt="" width="20" height="20" />
+      </span>
+    </div>
     <div class="stat-card__body">
       <p class="stat-card__value">
         <span aria-hidden="true">{{ formatNumber(shown) }}</span>
@@ -38,6 +46,24 @@ const shown = useCountUp(() => props.value, { duration: 900 })
   padding: var(--space-4) var(--space-5);
   color: var(--accent-surface-text, var(--color-heading));
   container-type: inline-size;
+}
+
+.stat-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.stat-card__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
 }
 
 .stat-card__label {

@@ -5,12 +5,29 @@
  * Ordinary page flow, so the page scrolls everywhere: a teal KPI band, the map at full content width with the two
  * status donuts as glass chips over its corner (tiles under it when narrow), then "Total Pengguna" below.
  */
+import type { ChartSeries } from '~/components/dashboard/BarLineChart.vue'
 
-definePageMeta({ layout: 'super-admin', title: 'Beranda' })
+definePageMeta({ layout: 'dashboard', title: 'Beranda' })
 
 useHead({ title: 'Beranda' })
 
-const { stats, schools, verification, accountStatus, isSample } = useBeranda()
+const { stats, schools, verification, accountStatus, isSample, years, getTrend } = useBeranda()
+
+const TREND_SERIES: readonly ChartSeries[] = [
+  { key: 'sekolah', label: 'Sekolah', tone: 'primary' },
+  { key: 'guru', label: 'Guru', tone: 'primary-dark' },
+  { key: 'siswa', label: 'Siswa', tone: 'error' },
+  { key: 'orangTua', label: 'Orang Tua', tone: 'accent' },
+  { key: 'total', label: 'Total Pengguna', tone: 'soft' }
+]
+
+const trendBadges = [
+  { key: 'users', label: 'Total Pengguna', value: stats.totalUsers, unit: 'Akun' },
+  { key: 'schools', label: 'Total Sekolah', value: stats.totalSchools, unit: 'Akun' },
+  { key: 'teachers', label: 'Total Guru', value: stats.totalTeachers, unit: 'Akun' },
+  { key: 'parents', label: 'Total Orang Tua/Wali', value: stats.totalParents, unit: 'Akun' },
+  { key: 'students', label: 'Total Siswa/Murid', value: stats.totalStudents, unit: 'Siswa' }
+]
 
 const kpis = [
   { key: 'users', label: 'Total Semua Pengguna', value: stats.totalUsers },
@@ -37,7 +54,7 @@ const kpis = [
         </template>
       </DashboardSchoolMap>
 
-      <DashboardUserTrendCard :stats="stats" />
+      <DashboardUserTrendCard :badges="trendBadges" :series="TREND_SERIES" :get-trend="getTrend" :years="years" />
     </div>
   </div>
 </template>

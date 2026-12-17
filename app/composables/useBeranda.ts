@@ -11,7 +11,7 @@
 export type BerandaStatus = 'loading' | 'ready' | 'error'
 
 /** Colors a donut slice can take (DonutCard has a class for each) */
-export type SliceTone = 'primary' | 'accent' | 'error' | 'muted'
+export type SliceTone = 'primary' | 'positive' | 'accent' | 'error' | 'muted'
 /** Colors a chart series can take (BarLineChart has a class for each) */
 export type SeriesTone = 'primary' | 'primary-dark' | 'accent' | 'error' | 'soft'
 
@@ -72,7 +72,7 @@ export const YEAR_SCOPED_PERIODS: readonly TrendPeriod[] = ['bulanan', 'quartal'
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
 
 /** Deterministic 0..1 from a string, so the sample chart does not change on every render. */
-const seeded = (seed: string): number => {
+export const seededFraction = (seed: string): number => {
   let h = 2166136261
   for (const ch of seed) {
     h ^= ch.charCodeAt(0)
@@ -145,7 +145,7 @@ export const useBeranda = () => {
     const seedYear = YEAR_SCOPED_PERIODS.includes(period) ? year : currentYear
     return trendLabels(period, currentYear).map((label, i) => {
       const value = (key: keyof typeof BASE) =>
-        Math.round(BASE[key] * SCALE[period] * (0.25 + 0.75 * seeded(`${period}|${seedYear}|${i}|${key}`)))
+        Math.round(BASE[key] * SCALE[period] * (0.25 + 0.75 * seededFraction(`${period}|${seedYear}|${i}|${key}`)))
       const sekolah = value('sekolah')
       const guru = value('guru')
       const siswa = value('siswa')

@@ -1,27 +1,42 @@
 <script setup lang="ts">
 /**
  * Sidebar - dashboard navigation (Figma "Sidebar-full-admin-simas").
- * Desktop: fixed, collapses to icons. Below 1024px: off-canvas drawer opened from the header.
+ * Desktop: fixed full-height rail, collapses to icons. Below 1024px: off-canvas drawer opened from the header.
+ * A group ("Manajemen Sekolah") opens and closes its sub-menu; collapsed, its children show as plain icons.
  */
 import brandLogo from '~/assets/icons/brand-logo.svg'
 import chevronsLeft from '~/assets/icons/chevrons-left.svg'
 
-export type SidebarIcon = 'home' | 'person-plus'
+export type SidebarIcon =
+  | 'home' | 'users' | 'link' | 'square-chart-bar' | 'person-plus'
+  | 'presensi' | 'file-text' | 'files' | 'history' | 'user'
 
 export interface SidebarItem {
   to: string
   label: string
   icon: SidebarIcon
+  /** Menu from the design whose page does not exist yet: shown, not clickable */
+  soon?: boolean
+  /** Other pages that belong to this menu (path prefixes), so it stays marked active there */
+  activeFor?: readonly string[]
 }
+
+export interface SidebarGroup {
+  label: string
+  icon: SidebarIcon
+  children: readonly SidebarItem[]
+}
+
+export type SidebarEntry = SidebarItem | SidebarGroup
 
 interface Props {
   brand: string
-  items: readonly SidebarItem[]
+  items: readonly SidebarEntry[]
   collapsed?: boolean
   mobileOpen?: boolean
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   collapsed: false,
   mobileOpen: false
 })
@@ -30,6 +45,32 @@ const emit = defineEmits<{
   onToggle: []
   onLogout: []
 }>()
+
+const route = useRoute()
+const isActive = (item: SidebarItem) =>
+  route.path === item.to || Boolean(item.activeFor?.some(prefix => route.path.startsWith(prefix)))
+
+// Groups start open, as in the design
+const closedGroups = ref<string[]>([])
+const isOpen = (group: SidebarGroup) => props.collapsed || !closedGroups.value.includes(group.label)
+const toggleGroup = (group: SidebarGroup) => {
+  closedGroups.value = closedGroups.value.includes(group.label)
+    ? closedGroups.value.filter(label => label !== group.label)
+    : [...closedGroups.value, group.label]
+}
+
+type Row =
+  | { kind: 'group', group: SidebarGroup }
+  | { kind: 'link', item: SidebarItem, sub: boolean }
+
+// One flat list, so a link is rendered by one template whether it is top-level or inside a group
+const rows = computed<Row[]>(() => props.items.flatMap((entry): Row[] => {
+  if (!('children' in entry)) return [{ kind: 'link', item: entry, sub: false }]
+  const children = isOpen(entry) ? entry.children.map(item => ({ kind: 'link' as const, item, sub: true })) : []
+  return [{ kind: 'group', group: entry }, ...children]
+}))
+
+const NuxtLink = resolveComponent('NuxtLink')
 </script>
 
 <template>
@@ -45,19 +86,35 @@ const emit = defineEmits<{
     </div>
 
     <nav class="sidebar__nav">
-      <NuxtLink
-        v-for="item in items"
-        :key="item.to"
-        :to="item.to"
-        class="nav-link"
-        exact-active-class="is-active"
-        :title="collapsed ? item.label : undefined"
-      >
-        <span class="nav-link__tile" aria-hidden="true">
-          <span class="nav-link__icon" :class="`nav-link__icon--${item.icon}`"></span>
-        </span>
-        <span class="nav-link__label">{{ item.label }}</span>
-      </NuxtLink>
+      <template v-for="row in rows" :key="row.kind === 'group' ? `group:${row.group.label}` : row.item.to">
+        <button
+          v-if="row.kind === 'group'"
+          type="button"
+          class="nav-link nav-group"
+          :aria-expanded="isOpen(row.group)"
+          @click="toggleGroup(row.group)"
+        >
+          <span class="nav-link__icon" :class="`nav-link__icon--${row.group.icon}`" aria-hidden="true"></span>
+          <span class="nav-link__label">{{ row.group.label }}</span>
+          <span class="nav-group__chevron" aria-hidden="true"></span>
+        </button>
+        <component
+          :is="row.item.soon ? 'span' : NuxtLink"
+          v-else
+          :to="row.item.soon ? undefined : row.item.to"
+          class="nav-link"
+          :class="{
+            'nav-link--sub': row.sub,
+            'nav-link--soon': row.item.soon,
+            'is-active': !row.item.soon && isActive(row.item)
+          }"
+          :aria-disabled="row.item.soon || undefined"
+          :title="row.item.soon ? `${row.item.label} (segera hadir)` : collapsed ? row.item.label : undefined"
+        >
+          <span class="nav-link__icon" :class="`nav-link__icon--${row.item.icon}`" aria-hidden="true"></span>
+          <span class="nav-link__label">{{ row.item.label }}</span>
+        </component>
+      </template>
     </nav>
 
     <div class="sidebar__foot">
@@ -67,9 +124,7 @@ const emit = defineEmits<{
         :title="collapsed ? 'Keluar' : undefined"
         @click="emit('onLogout')"
       >
-        <span class="nav-link__tile" aria-hidden="true">
-        <span class="nav-link__icon nav-link__icon--logout"></span>
-      </span>
+        <span class="nav-link__icon nav-link__icon--logout" aria-hidden="true"></span>
         <span class="nav-link__label">Keluar</span>
       </button>
     </div>
@@ -96,9 +151,8 @@ const emit = defineEmits<{
   flex-direction: column;
   gap: var(--space-6);
   width: var(--sidebar-width);
-  padding: var(--space-5) var(--space-3);
-  /* A faint teal wash from the top corner, so the rail has depth without another color */
-  background: radial-gradient(120% 38% at 0% 0%, var(--color-primary-soft), transparent 72%), var(--color-bg-card);
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-bg-card);
   box-shadow: var(--shadow-sidebar);
   visibility: hidden;
   transform: translateX(-100%);
@@ -116,8 +170,6 @@ const emit = defineEmits<{
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 46px;
-  padding: 0 var(--space-2);
   overflow: hidden;
 }
 
@@ -127,8 +179,7 @@ const emit = defineEmits<{
 
 .sidebar__brand-text {
   font-size: var(--text-base);
-  font-weight: var(--font-extrabold);
-  letter-spacing: -0.01em;
+  font-weight: var(--font-bold);
   color: var(--color-heading);
   white-space: nowrap;
 }
@@ -137,35 +188,31 @@ const emit = defineEmits<{
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-border-card);
 }
 
 .sidebar__foot {
   margin-top: auto;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border-card);
 }
 
-/* Nav row (also the logout button): an icon tile and a label. Active = the whole row is filled. */
+/* Nav row (also the group header and the logout button): a 16px icon and a label */
 .nav-link {
-  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  padding: 6px var(--space-4) 6px 6px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-xl);
+  padding: 10px var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
   background: transparent;
   font-family: var(--font-family);
   font-size: var(--text-sm);
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-medium);
+  line-height: normal;
   color: var(--color-text);
   text-decoration: none;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .nav-link:hover {
@@ -174,10 +221,8 @@ const emit = defineEmits<{
 }
 
 .nav-link.is-active {
-  border-color: var(--nav-active-border, var(--accent-surface-border));
-  background: var(--nav-active-bg, var(--accent-surface));
-  color: var(--nav-active-text, var(--accent-surface-text));
-  box-shadow: var(--shadow-floating);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 .nav-link:focus-visible,
@@ -190,48 +235,94 @@ const emit = defineEmits<{
   white-space: nowrap;
 }
 
-.nav-link__tile {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-lg);
-  background: var(--color-bg);
-  color: var(--color-text);
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.nav-link:hover .nav-link__tile {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-}
-
-/* On the filled row the tile is a soft lighter chip of the row's own text color */
-.nav-link.is-active .nav-link__tile {
-  background: var(--nav-active-tile-bg, color-mix(in srgb, currentColor 16%, transparent));
-  color: var(--nav-active-tile-text, inherit);
+/* Sub-menu row: indented under its group, smaller text */
+.nav-link--sub {
+  width: calc(100% - var(--space-10));
+  margin-left: var(--space-10);
+  padding: 10px;
+  font-size: var(--text-xs);
+  line-height: 16px;
 }
 
 /* The SVG files carry their own fixed color, so they are used as a mask to follow the text color */
-.nav-link__icon {
-  width: 18px;
-  height: 18px;
+.nav-link__icon,
+.nav-group__chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
   background-color: currentColor;
   mask: var(--icon) center / contain no-repeat;
+}
+
+.nav-group__chevron {
+  --icon: url('~/assets/icons/chevron-down-sm.svg');
+  width: 12px;
+  height: 12px;
+  transition: transform 0.15s ease;
+}
+
+.nav-group[aria-expanded='false'] .nav-group__chevron {
+  transform: rotate(-90deg);
 }
 
 .nav-link__icon--home {
   --icon: url('~/assets/icons/home.svg');
 }
 
+.nav-link__icon--users {
+  --icon: url('~/assets/icons/users.svg');
+}
+
+.nav-link__icon--link {
+  --icon: url('~/assets/icons/link.svg');
+}
+
+.nav-link__icon--square-chart-bar {
+  --icon: url('~/assets/icons/square-chart-bar.svg');
+}
+
 .nav-link__icon--person-plus {
   --icon: url('~/assets/icons/person-plus.svg');
 }
 
+.nav-link__icon--presensi {
+  --icon: url('~/assets/icons/presensi.svg');
+}
+
+.nav-link__icon--file-text {
+  --icon: url('~/assets/icons/file-text.svg');
+}
+
+.nav-link__icon--files {
+  --icon: url('~/assets/icons/files.svg');
+}
+
+.nav-link__icon--history {
+  --icon: url('~/assets/icons/clock-arrow-rotate-left.svg');
+}
+
+.nav-link__icon--user {
+  --icon: url('~/assets/icons/user-sm.svg');
+}
+
 .nav-link__icon--logout {
   --icon: url('~/assets/icons/arrow-right-from-square.svg');
+}
+
+/* Not built yet: visible so the menu matches the design, but inert */
+.nav-link--soon {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.nav-link--soon:hover {
+  background: transparent;
+  color: var(--color-text);
+}
+
+.nav-link--logout {
+  padding: var(--space-4);
+  font-weight: var(--font-semibold);
 }
 
 .nav-link--logout:hover {
@@ -239,12 +330,7 @@ const emit = defineEmits<{
   color: var(--color-error);
 }
 
-.nav-link--logout:hover .nav-link__tile {
-  background: transparent;
-  color: var(--color-error);
-}
-
-/* Collapse button, sitting on the sidebar's right edge */
+/* Collapse button, half over the sidebar's right edge */
 .sidebar__toggle {
   position: absolute;
   top: 50%;
@@ -268,12 +354,7 @@ const emit = defineEmits<{
 }
 
 @media (min-width: 1024px) {
-  /* Floating rounded rail, like the reference */
   .sidebar {
-    inset: var(--space-3) auto var(--space-3) var(--space-3);
-    border: 1px solid var(--color-border-card);
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-panel);
     visibility: visible;
     transform: none;
   }
@@ -284,6 +365,7 @@ const emit = defineEmits<{
 
   .sidebar--collapsed {
     width: var(--sidebar-width-collapsed);
+    padding-inline: var(--space-3);
   }
 
   .sidebar--collapsed .sidebar__brand-text,
@@ -297,13 +379,18 @@ const emit = defineEmits<{
 
   .sidebar--collapsed .sidebar__brand {
     justify-content: center;
-    padding: 0;
+  }
+
+  /* Collapsed: no group header, its children become plain icon rows */
+  .sidebar--collapsed .nav-group {
+    display: none;
   }
 
   .sidebar--collapsed .nav-link {
-    width: 44px;
-    margin-inline: auto;
-    padding: var(--space-1);
+    justify-content: center;
+    width: 100%;
+    margin-left: 0;
+    padding-inline: 0;
   }
 
   .sidebar--collapsed .sidebar__toggle-icon {
@@ -314,7 +401,8 @@ const emit = defineEmits<{
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .sidebar__toggle-icon,
-  .nav-link {
+  .nav-link,
+  .nav-group__chevron {
     transition: none;
   }
 }

@@ -1,42 +1,40 @@
 <script setup lang="ts">
 /**
  * UserTrendCard - "Total Pengguna": period tabs, year, totals and the bar/line chart (Figma "mixed-chart-card").
+ * The page decides what it shows (badges, series, periods) and where the points come from (`getTrend`).
+ * A badge with an `icon` is drawn as a bordered box with an icon tile (Admin Sekolah); without, a flat cell.
  */
 import calendarIcon from '~/assets/icons/calendar.svg'
 import chevronDown from '~/assets/icons/chevron-down.svg'
 import type { ChartSeries } from '~/components/dashboard/BarLineChart.vue'
-import type { BerandaStats, TrendPeriod } from '~/composables/useBeranda'
+import type { TrendPeriod, TrendPoint } from '~/composables/useBeranda'
 
-interface Props {
-  stats: BerandaStats
+export interface TrendBadge {
+  key: string
+  label: string
+  value: number
+  unit: string
+  /** Imported SVG URL */
+  icon?: string
 }
 
-const props = defineProps<Props>()
+interface Props {
+  badges: readonly TrendBadge[]
+  series: readonly ChartSeries[]
+  getTrend: (period: TrendPeriod, year: number) => TrendPoint[]
+  /** Selectable years, newest first */
+  years: readonly number[]
+  periods?: ReadonlyArray<{ key: TrendPeriod, label: string }>
+}
 
-const SERIES: readonly ChartSeries[] = [
-  { key: 'sekolah', label: 'Sekolah', tone: 'primary' },
-  { key: 'guru', label: 'Guru', tone: 'primary-dark' },
-  { key: 'siswa', label: 'Siswa', tone: 'error' },
-  { key: 'orangTua', label: 'Orang Tua', tone: 'accent' },
-  { key: 'total', label: 'Total Pengguna', tone: 'soft' }
-]
-
-const { currentYear, years, getTrend } = useBeranda()
+const props = withDefaults(defineProps<Props>(), { periods: () => TREND_PERIODS })
 
 const period = ref<TrendPeriod>('bulanan')
-const year = ref(currentYear)
+const year = ref(props.years[0] ?? new Date().getFullYear())
 
-const points = computed(() => getTrend(period.value, year.value))
+const points = computed(() => props.getTrend(period.value, year.value))
 const yearEnabled = computed(() => YEAR_SCOPED_PERIODS.includes(period.value))
-const periodLabel = computed(() => TREND_PERIODS.find(p => p.key === period.value)?.label.toLowerCase() ?? '')
-
-const badges = computed(() => [
-  { key: 'users', label: 'Total Pengguna', value: props.stats.totalUsers, unit: 'Akun' },
-  { key: 'schools', label: 'Total Sekolah', value: props.stats.totalSchools, unit: 'Akun' },
-  { key: 'teachers', label: 'Total Guru', value: props.stats.totalTeachers, unit: 'Akun' },
-  { key: 'parents', label: 'Total Orang Tua/Wali', value: props.stats.totalParents, unit: 'Akun' },
-  { key: 'students', label: 'Total Siswa/Murid', value: props.stats.totalStudents, unit: 'Siswa' }
-])
+const periodLabel = computed(() => props.periods.find(p => p.key === period.value)?.label.toLowerCase() ?? '')
 </script>
 
 <template>
@@ -47,7 +45,7 @@ const badges = computed(() => [
       <div class="trend__actions">
         <div class="tabs" role="group" aria-label="Periode grafik">
           <button
-            v-for="p in TREND_PERIODS"
+            v-for="p in periods"
             :key="p.key"
             type="button"
             class="tabs__btn"
@@ -76,8 +74,13 @@ const badges = computed(() => [
     </div>
 
     <ul class="totals">
-      <li v-for="badge in badges" :key="badge.key" class="total">
-        <p class="total__label">{{ badge.label }}</p>
+      <li v-for="badge in badges" :key="badge.key" class="total" :class="{ 'total--boxed': badge.icon }">
+        <p class="total__label">
+          {{ badge.label }}
+          <span v-if="badge.icon" class="total__icon">
+            <img :src="badge.icon" alt="" width="16" height="16" />
+          </span>
+        </p>
         <p class="total__value">{{ formatNumber(badge.value) }}</p>
         <p class="total__unit">{{ badge.unit }}</p>
       </li>
@@ -85,7 +88,7 @@ const badges = computed(() => [
 
     <DashboardBarLineChart
       :points="points"
-      :series="SERIES"
+      :series="series"
       line-label="Rata-rata"
       :label="`Grafik total pengguna ${periodLabel}`"
     />
@@ -245,6 +248,49 @@ const badges = computed(() => [
   font-weight: var(--font-medium);
   line-height: 1.33;
   color: var(--color-text);
+}
+
+/* Boxed badge (Figma "badge-*"): border, soft shadow, icon tile at the label's end */
+.total--boxed {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow-badge);
+}
+
+/* Boxed badges carry their own frame, so the row drops the divider line */
+.totals:has(.total--boxed) {
+  gap: var(--space-4);
+  padding-top: 0;
+  border-top: none;
+}
+
+/* Unit under the number, as in the design */
+.total--boxed {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.total--boxed .total__label {
+  flex: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 30px;
+}
+
+.total__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
 }
 
 .total__value {

@@ -32,15 +32,18 @@
   /* Colors - Dashboard */
   --color-primary-soft: #e5fff9;
   --color-accent: #f9bf2c;
+  --color-positive: #29cc6a; /* Figma "Flowkit/Green": Hadir di presensi */
   --color-muted: #a1a1aa;
   --color-chart-line: #5966f2;
   --color-border-card: #ebebec;
   --color-grid: #efeff0;
   --color-error-soft: #fcecec;
+  --color-error-strong: #b93838; /* small text on --color-error-soft (4.98:1) and white on it (5.55:1); --color-error is only 3.8:1 there */
   --color-success-text: #2b7744;
   --color-warning-bg: #fef9c3;
   --color-warning-text: #92400e;
   --color-tablist-bg: rgba(241, 245, 249, 0.9);
+  --color-table-head: #efeff0; /* Figma Neutral/table-header-grey: table header, search and filter fields */
   --color-tablist-border: rgba(226, 232, 240, 0.6);
   --color-glass: rgba(255, 255, 255, 0.4);
 
@@ -114,6 +117,7 @@
   --shadow-tooltip: 0px 8px 12px rgba(15, 45, 46, 0.12);
   --shadow-control: 0px 2px 6px rgba(0, 0, 0, 0.1);
   --shadow-tab: 0px 1px 1px rgba(0, 0, 0, 0.05);
+  --shadow-badge: 0px 4px 16px rgba(0, 0, 0, 0.03);
   --shadow-tile: 0px 4px 16px rgba(0, 0, 0, 0.03);
   --shadow-panel: 0px 1px 2px rgba(15, 45, 46, 0.04), 0px 12px 28px -12px rgba(15, 45, 46, 0.12);
   --shadow-float: 0px 1px 2px rgba(15, 45, 46, 0.06), 0px 18px 44px -14px rgba(15, 45, 46, 0.28);
@@ -128,7 +132,7 @@
   --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
 
   /* Dashboard shell */
-  --sidebar-width: 253px;
+  --sidebar-width: 240px;
   --sidebar-width-collapsed: 72px;
   --header-height: 62px;
 
@@ -138,11 +142,6 @@
   --accent-surface-text: var(--color-text-white);
   --accent-surface-border: transparent;
   --band-icon-filter: brightness(0) invert(1);
-  --nav-active-bg: var(--accent-surface);
-  --nav-active-border: var(--accent-surface-border);
-  --nav-active-text: var(--accent-surface-text);
-  --nav-active-tile-bg: color-mix(in srgb, currentColor 16%, transparent);
-  --nav-active-tile-text: inherit;
 }
 
 /* =============================================
@@ -173,10 +172,13 @@
   --color-border-field: rgba(255, 255, 255, 0.16);
   --color-grid: rgba(255, 255, 255, 0.06);
   --color-error-soft: rgba(255, 107, 107, 0.12);
+  --color-error-strong: #ff6b6b;
   --color-success-text: #5ad39a;
+  --color-success-bg: rgba(90, 211, 154, 0.14);
   --color-warning-bg: rgba(249, 191, 44, 0.14);
   --color-warning-text: #f9bf2c;
   --color-tablist-bg: rgba(255, 255, 255, 0.05);
+  --color-table-head: rgba(255, 255, 255, 0.05);
   --color-tablist-border: rgba(255, 255, 255, 0.08);
   --color-tab-active: rgba(31, 199, 176, 0.16);
   --color-nav-hover: rgba(255, 255, 255, 0.06);
@@ -200,11 +202,6 @@
   --accent-surface-text: var(--color-heading);
   --accent-surface-border: var(--color-border-card);
   --band-icon-filter: none;
-  --nav-active-bg: linear-gradient(155deg, rgba(31, 199, 176, 0.22) 0%, rgba(31, 199, 176, 0.08) 100%), var(--color-bg-card);
-  --nav-active-border: rgba(31, 199, 176, 0.5);
-  --nav-active-text: var(--color-heading);
-  --nav-active-tile-bg: var(--color-primary);
-  --nav-active-tile-text: var(--color-text-white);
 }
 
 /* =============================================
