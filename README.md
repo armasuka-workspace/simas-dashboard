@@ -114,7 +114,6 @@ app/
 server/           # Route Nitro: /health, proxy data wilayah, header keamanan
 shared/           # Konstanta yang dipakai klien dan server
 test/nuxt/        # Unit dan integration test
-docs/             # Dokumentasi arsitektur
 ```
 
 ## Arsitektur
@@ -124,7 +123,6 @@ docs/             # Dokumentasi arsitektur
 - **Proteksi rute deklaratif.** Aturan akses ada di satu tabel kebijakan dan dijalankan oleh middleware global.
 - **Halaman tipis.** Logika berada di composable sehingga mudah diuji.
 
-Penjelasan lengkap: [`docs/architecture/API_Architecture.md`](docs/architecture/API_Architecture.md).
 
 ## Keamanan
 
@@ -157,10 +155,3 @@ docker compose down              # hentikan
    ```
 
 4. Buka pull request dengan deskripsi perubahan yang jelas.
-
-## Dokumentasi
-
-| Dokumen | Isi |
-|---------|-----|
-| [`DOCUMENTATION.md`](DOCUMENTATION.md) | Progres fitur, masalah yang diketahui, catatan perubahan |
-| [`docs/architecture/API_Architecture.md`](docs/architecture/API_Architecture.md) | Arsitektur lapisan API frontend |

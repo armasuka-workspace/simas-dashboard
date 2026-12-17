@@ -1,4 +1,4 @@
-# Quality gate: the same checks as before every commit (see DOCUMENTATION.md, section 5A).
+# Quality gate: the same checks as before every commit (lint, typecheck, test, build).
 # Bun and Node versions match the Dockerfile.
 name: CI
 

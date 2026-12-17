@@ -69,7 +69,7 @@ AGENTS.md
 .kilo/
 .agents/
 skills-lock.json
-docs/superpowers/
+
 
 # =============================================
 # Test Coverage
@@ -103,6 +103,6 @@ bun.lock.pre-*
 # =============================================
 cloudflared.exe
 
-# Dokumen internal (kontrak API backend, PRD): lokal saja, jangan di-push
-docs/api/
-docs/prd/
+# Dokumen internal (kontrak API, PRD, arsitektur, catatan progres): lokal saja, jangan di-push
+docs/
+DOCUMENTATION.md
