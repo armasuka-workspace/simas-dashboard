@@ -1,18 +1,24 @@
 <script setup lang="ts">
 /**
  * Super Admin - Buat Tautan (Figma "Admin Simas / Generate Tautan").
- * Generates a school registration link (POST /api/v1/admin/schools/invitation); the two counts in the header are SAMPLE DATA.
+ * Generates a school registration link (POST /api/v1/admin/schools/invitation). The tracking table is on Proses Pendaftaran.
+ * Header: "Telah Terdaftar" comes from the backend; "Tautan Aktif" is SAMPLE DATA (no endpoint yet).
  */
 import linkGenerateIcon from '~/assets/icons/link-generate.svg'
 import copyIcon from '~/assets/icons/copy.svg'
 import shareIcon from '~/assets/icons/share.svg'
 import type { InvitePayload } from '~/components/dashboard/InviteDialog.vue'
 
-definePageMeta({ layout: 'super-admin', title: 'Buat Tautan' })
+definePageMeta({ layout: 'dashboard', title: 'Buat Tautan' })
 useHead({ title: 'Buat Tautan' })
 
 const { generateInvitation, isLoading, error, invitationResult } = useSekolahInvitation()
 const stats = useTrackingSekolah()
+onMounted(() => { void stats.loadSummary() })
+const registeredText = computed(() => {
+  if (stats.summaryStatus.value === 'ready' && stats.registered.value !== null) return formatNumber(stats.registered.value)
+  return stats.summaryStatus.value === 'error' ? '-' : '...'
+})
 
 // ---------- Generate ----------
 const dialogOpen = ref(false)
@@ -72,7 +78,7 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
         <p class="page-head__desc">
           Buat tautan undangan khusus dan terverifikasi untuk sekolah agar dapat mendaftar langsung ke sistem SIMAS.
         </p>
-        <UiSampleNote v-if="stats.isSample" />
+        <UiSampleNote v-if="stats.isSample">angka Tautan Aktif belum berasal dari server.</UiSampleNote>
       </div>
       <dl class="stats">
         <div class="stat">
@@ -81,7 +87,13 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
         </div>
         <div class="stat">
           <dt class="stat__label">TELAH TERDAFTAR</dt>
-          <dd class="stat__value">{{ stats.registered }}</dd>
+          <dd class="stat__value">
+            {{ registeredText }}
+            <span v-if="stats.summaryStatus.value === 'error'" class="sr-only">Gagal memuat jumlah sekolah terdaftar.</span>
+          </dd>
+          <dd v-if="stats.summaryStatus.value === 'error'" class="stat__retry">
+            <button type="button" class="stat__retry-btn" @click="stats.loadSummary()">Coba lagi</button>
+          </dd>
         </div>
       </dl>
     </section>
@@ -227,6 +239,23 @@ onBeforeUnmount(() => clearTimeout(copyTimer))
 
 .stat__value--primary {
   color: var(--color-primary);
+}
+
+/* The card is column-reverse: order -1 puts the retry link last, under the label */
+.stat__retry {
+  order: -1;
+}
+
+.stat__retry-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-family);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .stat__label {
