@@ -24,7 +24,17 @@ function readContractRows(): ContractRow[] {
   return rows
 }
 
-const entries = Object.entries(ENDPOINTS) as Array<[string, EndpointDef]>
+const allEntries = Object.entries(ENDPOINTS) as Array<[string, EndpointDef]>
+/** Endpoints from the contract document */
+const entries = allEntries.filter(([, d]) => !d.liveOnly)
+
+/**
+ * Endpoints the running backend has but the contract document does not list (taken from its Swagger).
+ * Adding one is a deliberate act: list it here too.
+ */
+const LIVE_ONLY: Array<Pick<EndpointDef, 'n' | 'method' | 'path' | 'auth' | 'role'>> = [
+  { n: 46, method: 'GET', path: '/api/v1/schools/summary', auth: 'bearer', role: 'super_admin' }
+]
 
 describe('ENDPOINTS manifest vs the contract (drift guard)', () => {
   const rows = readContractRows()
@@ -37,6 +47,13 @@ describe('ENDPOINTS manifest vs the contract (drift guard)', () => {
   it('has exactly one manifest entry per contract endpoint', () => {
     expect(entries).toHaveLength(45)
     expect(entries.map(([, d]) => d.n).sort((a, b) => a - b)).toEqual(rows.map(r => r.n))
+  })
+
+  it('lists exactly the known live-only endpoints, numbered after the contract', () => {
+    const live = allEntries.filter(([, d]) => d.liveOnly).map(([, d]) => ({ n: d.n, method: d.method, path: d.path, auth: d.auth, role: d.role }))
+    expect(live).toEqual(LIVE_ONLY)
+    // A live-only path must not also be in the contract (then it belongs in the contract block instead)
+    for (const e of LIVE_ONLY) expect(rows.some(r => r.method === e.method && r.path === e.path), e.path).toBe(false)
   })
 
   it.each(rows)('#$n $method $path matches the manifest', (row) => {
@@ -57,7 +74,7 @@ describe('ENDPOINTS manifest vs the contract (drift guard)', () => {
   })
 
   it('keeps the two path families apart: /auth/... only for #1-#4, /api/v1/... for the rest', () => {
-    for (const [key, def] of entries) {
+    for (const [key, def] of allEntries) {
       const isAuthFamily = def.path.startsWith('/auth/')
       const isAppFamily = def.path.startsWith('/api/v1/')
       expect(isAuthFamily !== isAppFamily, key).toBe(true)
@@ -66,7 +83,8 @@ describe('ENDPOINTS manifest vs the contract (drift guard)', () => {
   })
 
   it('has unique method+path pairs', () => {
-    expect(new Set(entries.map(([, d]) => `${d.method} ${d.path}`)).size).toBe(45)
+    expect(new Set(allEntries.map(([, d]) => `${d.method} ${d.path}`)).size).toBe(allEntries.length)
+    expect(new Set(allEntries.map(([, d]) => d.n)).size).toBe(allEntries.length)
   })
 
   it('marks only the parent / KYC / student endpoints (#14-#18) as out of scope', () => {
@@ -74,7 +92,7 @@ describe('ENDPOINTS manifest vs the contract (drift guard)', () => {
   })
 
   it('every {placeholder} can be built', () => {
-    for (const [key, def] of entries) {
+    for (const [key, def] of allEntries) {
       const names = [...def.path.matchAll(/\{(\w+)\}/g)].map(m => m[1]!)
       const params = Object.fromEntries(names.map(n => [n, 'abc']))
       expect(() => buildPath(def.path, params), key).not.toThrow()

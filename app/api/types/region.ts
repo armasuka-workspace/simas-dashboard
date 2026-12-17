@@ -1,9 +1,16 @@
 /**
- * Region types (#29-#32).
- * The contract shows `{}` for every region response (gap G6), so the shape is NOT invented here.
- * Tighten this when the backend provides a schema.
+ * Region types (#29-#32). The contract shows `{}` (gap G6); this shape is the running backend's
+ * (checked 2026-12-16: `GET /api/v1/regions/provinces` and `/regencies?parent_id=32`).
  */
-export type RegionListResponse = unknown
+export interface Region {
+  /** e.g. "32" (province), "32.75" (regency) */
+  code: string
+  name: string
+}
+
+export interface RegionListResponse {
+  data: Region[]
+}
 
 export interface RegionChildQuery {
   /** Parent region code: province for regencies, regency for districts, district for villages */

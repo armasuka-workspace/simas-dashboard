@@ -130,14 +130,18 @@ export function createApiClient(deps: ApiClientDeps): ApiClient {
     const isForm = typeof FormData !== 'undefined' && opts.body instanceof FormData
     if (opts.body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
 
+    const timeoutMs = opts.timeoutMs ?? deps.defaultTimeoutMs ?? DEFAULT_TIMEOUT_MS
+    // ofetch ignores `timeout` when a signal is given, so the caller's signal is merged with a timeout signal
+    const signal = opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(timeoutMs)]) : undefined
+
     try {
       const res = await fetchImpl(`${baseURL}${path}`, {
         method,
         headers,
         query: stripUndefined(opts.query),
         body: opts.body as RawFetchInit['body'],
-        signal: opts.signal,
-        timeout: opts.timeoutMs ?? deps.defaultTimeoutMs ?? DEFAULT_TIMEOUT_MS,
+        signal,
+        timeout: timeoutMs,
         retry: 0
       })
       return { status: res.status, data: res._data as T }

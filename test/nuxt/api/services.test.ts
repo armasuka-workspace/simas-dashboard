@@ -164,4 +164,45 @@ describe('school service', () => {
     expect(calls[0]!.init.method).toBe('GET')
     expect(calls[0]!.init.headers.Authorization).toBe('Bearer access-1')
   })
+
+  it('#5 list: GET /api/v1/schools with the filters as query, empty ones left out', async () => {
+    const { calls, school } = setup({ data: { data: [], total: 0, page: 1, limit: 5, total_pages: 0 } })
+    await school.list({ search: 'merdeka', status: 'menunggu_verifikasi', page: 2, limit: 5 })
+    await school.list({ search: '', status: '', page: 1, limit: 5 })
+
+    expect(calls[0]!.url).toBe('http://api.test/api/v1/schools')
+    expect(calls[0]!.init.method).toBe('GET')
+    expect(calls[0]!.init.headers.Authorization).toBe('Bearer access-1')
+    expect(calls[0]!.init.query).toEqual({ search: 'merdeka', status: 'menunggu_verifikasi', page: 2, limit: 5 })
+    expect(calls[1]!.init.query).toEqual({ page: 1, limit: 5 })
+  })
+
+  it('#46 summary: GET /api/v1/schools/summary with the access token', async () => {
+    const { calls, school } = setup({ data: { total: 1, by_status: { approved: 1 } } })
+    expect(await school.summary()).toEqual({ total: 1, by_status: { approved: 1 } })
+    expect(calls[0]!.url).toBe('http://api.test/api/v1/schools/summary')
+    expect(calls[0]!.init.headers.Authorization).toBe('Bearer access-1')
+  })
+
+  it('#6 get and #7 getLegalDocuments put the (encoded) id in the path', async () => {
+    const { calls, school } = setup()
+    await school.get('a b')
+    await school.getLegalDocuments('s-1')
+
+    expect(calls.map(c => [c.init.method, c.url])).toEqual([
+      ['GET', 'http://api.test/api/v1/schools/a%20b'],
+      ['GET', 'http://api.test/api/v1/schools/s-1/legal-documents']
+    ])
+    expect(calls.every(c => c.init.headers.Authorization === 'Bearer access-1')).toBe(true)
+  })
+
+  it('#9 verify: PUT the decision and the note as JSON', async () => {
+    const { calls, school } = setup({ data: { id: 's-1', status: 'approved' } })
+    expect(await school.verify('s-1', { status_baru: 'approved', catatan: 'Lengkap' })).toEqual({ id: 's-1', status: 'approved' })
+
+    expect(calls[0]!.url).toBe('http://api.test/api/v1/schools/s-1/verify')
+    expect(calls[0]!.init.method).toBe('PUT')
+    expect(calls[0]!.init.headers['Content-Type']).toBe('application/json')
+    expect(calls[0]!.init.body).toEqual({ status_baru: 'approved', catatan: 'Lengkap' })
+  })
 })

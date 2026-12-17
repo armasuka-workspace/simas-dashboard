@@ -6,6 +6,8 @@
  * - `n` is the endpoint number in the contract.
  * - `auth: 'temp'` marks the one endpoint (#4) that needs the temporary token instead of the access token.
  * - `outOfScope` marks endpoints that stay documented but have no service (parents / KYC / students, gap G10).
+ * - `liveOnly` marks endpoints that the running backend has (Swagger `/swagger/doc.json`) but the contract document
+ *   does not list yet. They are numbered from 46 so the contract numbers stay as they are.
  */
 import type { UserRole } from '../types/auth'
 
@@ -19,6 +21,7 @@ export interface EndpointDef {
   auth: EndpointAuth
   role?: UserRole
   outOfScope?: boolean
+  liveOnly?: boolean
 }
 
 export const ENDPOINTS = {
@@ -66,7 +69,8 @@ export const ENDPOINTS = {
   'educatorPortal.getMe': { n: 42, method: 'GET', path: '/api/v1/educators/me', auth: 'bearer', role: 'tenaga_pendidik' },
   'educatorPortal.updateMe': { n: 43, method: 'PUT', path: '/api/v1/educators/me', auth: 'bearer', role: 'tenaga_pendidik' },
   'educatorPortal.listMySchedules': { n: 44, method: 'GET', path: '/api/v1/educators/me/schedules', auth: 'bearer', role: 'tenaga_pendidik' },
-  'educatorPortal.getThisWeek': { n: 45, method: 'GET', path: '/api/v1/educators/me/schedules/this-week', auth: 'bearer', role: 'tenaga_pendidik' }
+  'educatorPortal.getThisWeek': { n: 45, method: 'GET', path: '/api/v1/educators/me/schedules/this-week', auth: 'bearer', role: 'tenaga_pendidik' },
+  'school.summary': { n: 46, method: 'GET', path: '/api/v1/schools/summary', auth: 'bearer', role: 'super_admin', liveOnly: true }
 } as const satisfies Record<string, EndpointDef>
 
 export type EndpointKey = keyof typeof ENDPOINTS

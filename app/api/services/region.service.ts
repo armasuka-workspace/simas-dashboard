@@ -1,5 +1,5 @@
 /**
- * Region reference service (#29-#32), public. Response shapes are undocumented (gap G6), so they are `unknown`.
+ * Region reference service (#29-#32), public. Response shape: `{ data: [{ code, name }] }` (see types/region.ts).
  * Codes must come from these lists (dropdowns), never typed text (#23).
  */
 import type { ApiClient } from '../core/client'

@@ -110,11 +110,23 @@ describe('createApiClient: URL and headers', () => {
     expect(f.calls[1]!.init.timeout).toBe(60_000)
   })
 
-  it('passes the AbortSignal through', async () => {
+  it('passes the AbortSignal through: aborting it aborts the request', async () => {
     const f = fakeFetch([{ data: {} }])
     const controller = new AbortController()
     await make(f.impl).client.request('GET', '/x', { auth: 'none', signal: controller.signal })
-    expect(f.calls[0]!.init.signal).toBe(controller.signal)
+    const sent = f.calls[0]!.init.signal!
+    expect(sent.aborted).toBe(false)
+    controller.abort()
+    expect(sent.aborted).toBe(true)
+  })
+
+  it('keeps the timeout when a signal is given (ofetch drops it then)', async () => {
+    const f = fakeFetch([{ data: {} }])
+    await make(f.impl).client.request('GET', '/x', { auth: 'none', signal: new AbortController().signal, timeoutMs: 10 })
+    const sent = f.calls[0]!.init.signal!
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(sent.aborted).toBe(true)
+    expect((sent.reason as Error).name).toBe('TimeoutError')
   })
 })
 
